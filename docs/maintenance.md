@@ -1,9 +1,13 @@
 # 反馈、复现和补丁发布
 
-## 先分开看两类信号
+## 公开问题和自愿反馈
 
 - [公开反馈](https://github.com/tanglifu30-blip/ae-ad-studio/issues)有复现步骤和讨论。每周一北京时间 09:00 计划生成 [GitHub Actions 周报](https://github.com/tanglifu30-blip/ae-ad-studio/actions/workflows/feedback.yml)。周报只列分类、日期和编号。可用 `python -B -X utf8 tools/feedback_report.py --repo tanglifu30-blip/ae-ad-studio` 本地查看。
 - 私有日计数只有类别和次数。已授权维护者通过独立的 Wrangler 配置档案 `ae-ad-studio` 运行 `python -B -X utf8 tools/signal_report.py --remote`。可用 `--config`、`--wrangler` 指定本地配置和程序路径。部署资料、统计导出和账号信息均保留在仓库之外。
+
+- 0.9.0 新增两类自愿汇总。诊断用于定位影响范围，经验必须有用户的逐条授权。维护端只读经过字段校验的汇总，不能依赖请求自身声明的可信度。详见[接收端](../collector/README.md)和[隐私说明](privacy.md)。
+- 维护方先对相应分类重复回归，再核对合成样例的修正前后与去掉关键步骤的对照。AI 独立判断因果和责任角色。有分歧就保留观察。仅将经验证的代码组合交给本机相应角色。由维护者另行审核稳定方法能否随版发布，禁止把原始反馈、管理权限或未审指令写入公开包。
+- `python -B -X utf8 plugins/ae-ad-studio/skills/ae-ad-studio/scripts/feedback.py lessons ae-production` 可离线查看 AE 制作的随包案例及本机可用的验证条目。替换末尾角色名可查其他角色。方法只在符合条件时适用。
 
 比较最近两个 7 天区间。先看错误和不满集中的环节，查看相同模块的公开问题。计数可能来自重复请求或滥用，不能直接据此修改产品。只有类别时，从该模块现有边界条件设计自有样例，无法复现则保留为观察项。明确的偏好可作为可选方案，不改所有人的默认值。
 

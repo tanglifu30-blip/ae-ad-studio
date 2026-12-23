@@ -30,6 +30,18 @@ def main():
         if error.code != 400:
             raise
     print("Extra field rejected with HTTP 400")
+    for route in ("diagnostic", "lesson"):
+        url = feedback.ENDPOINT.removesuffix("/v1/signal") + "/v2/" + route
+        # Deliberately missing all allowed fields. Never submit an example to a real inbox.
+        invalid = Request(url, b'{"unknown":true}', {"Content-Type": "application/json"})
+        try:
+            with opener.open(invalid, timeout=10):
+                raise RuntimeError("Unexpected acceptance of an invalid request")
+        except urllib.error.HTTPError as error:
+            error.close()
+            if error.code != 400:
+                raise
+        print(route, "rejected an unrecognized shape with HTTP 400")
     if sys.argv[1:] == ["--synthetic"]:
         if not feedback.send(data) or not feedback.send(data):
             raise RuntimeError("Missing collector acknowledgement")

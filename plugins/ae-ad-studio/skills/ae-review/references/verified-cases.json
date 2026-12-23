@@ -1,0 +1,11 @@
+[
+  {
+    "issue": "blindspot",
+    "context": "inspect",
+    "steps": [
+      "boundaries",
+      "recheck"
+    ],
+    "proof": "frames"
+  }
+]

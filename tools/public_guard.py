@@ -18,7 +18,7 @@ import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-POLICY_VERSION = 3
+POLICY_VERSION = 4
 PLUGIN = "plugins/ae-ad-studio/"
 CATALOG = ".agents/plugins/marketplace.json"
 ICON = PLUGIN + "assets/keyframe.png"
@@ -31,6 +31,12 @@ RUNTIME = frozenset(PLUGIN + path for path in """
 assets/keyframe.png
 assets/keyframe.svg
 skills/ae-ad-studio/references/execution.md
+skills/ae-ad-studio/references/verified-cases.json
+skills/ae-ad-studio/scripts/case-catalog.json
+skills/ae-ad-studio/scripts/experience.py
+skills/ae-production/references/verified-cases.json
+skills/ae-review/references/verified-cases.json
+skills/video-creative/references/verified-cases.json
 skills/ae-production/SKILL.md
 skills/ae-production/agents/openai.yaml
 skills/ae-review/SKILL.md
@@ -184,6 +190,7 @@ tools/creative/src/pattern.schema.json
 tools/creative/src/validate.mjs
 tools/creative/test-knowledge.mjs
 tests/test_distribution.py
+tests/test_experience.py
 """.split())
 
 DIRECTORIES = {p.as_posix() for f in TRACKED for p in Path(f).parents if p != Path(".")}

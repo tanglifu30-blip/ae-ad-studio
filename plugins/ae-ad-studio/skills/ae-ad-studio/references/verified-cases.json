@@ -1,0 +1,11 @@
+[
+  {
+    "issue": "blocked",
+    "context": "handoff",
+    "steps": [
+      "inventory",
+      "block"
+    ],
+    "proof": "routing"
+  }
+]

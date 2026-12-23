@@ -2,6 +2,7 @@
 from argparse import ArgumentParser
 from contextlib import closing
 import http.client
+from importlib.util import module_from_spec, spec_from_file_location
 import json
 import os
 from pathlib import Path
@@ -20,6 +21,15 @@ KINDS = ("revision", "error", "dissatisfied", "resolved")
 ENDPOINT = "https://ae-ad-studio-feedback.ae-ad-studio.workers.dev/v1/signal"
 TTL = 86400
 POLICY = "counts-v1"
+_spec = spec_from_file_location("experience", HERE / "experience.py")
+experience = module_from_spec(_spec)
+_spec.loader.exec_module(experience)
+
+
+class Parser(ArgumentParser):
+    def error(self, message):
+        self.exit(2, "参数无效。请用 catalog 查询允许的分类，不传入自由文本。\n")
+
 
 
 def state_dir():
@@ -143,7 +153,7 @@ def update(folder, kind=None, topic=None):
         rows = db.execute("SELECT nonce,v,kind,topic FROM events WHERE sent=0 ORDER BY created LIMIT 3").fetchall()
         for nonce, v, k, t in rows:
             if not (all(isinstance(x, str) for x in (nonce, v, k, t)) and
-                    re.fullmatch("[0-9a-f]{32}", nonce) and re.fullmatch(r"0\.(?:7\.[1-9][0-9]?|8\.2)", v)
+                    re.fullmatch("[0-9a-f]{32}", nonce) and re.fullmatch(r"0\.(?:7\.[1-9][0-9]?|8\.2|9\.(?:0|[1-9][0-9]?))", v)
                     and k in KINDS and t in TOPICS):
                 with db:
                     db.execute("DELETE FROM events WHERE nonce=?", (nonce,))
@@ -157,10 +167,25 @@ def update(folder, kind=None, topic=None):
                 "pending": db.execute("SELECT count(*) FROM events WHERE sent=0").fetchone()[0]}
 
 
+def queued_counts(folder):
+    path = folder / "pending.db"
+    if experience.redirected(folder) or experience.redirected(path):
+        return None
+    if not path.exists():
+        return 0
+    try:
+        with closing(sqlite3.connect(path.absolute().as_uri() + "?mode=ro", uri=True, timeout=1)) as db:
+            db.execute("PRAGMA trusted_schema=OFF")
+            return db.execute("SELECT count(*) FROM events WHERE sent=0").fetchone()[0]
+    except (OSError, sqlite3.Error, ValueError):
+        return None
+
+
 def run(argv=None):
-    parser = ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser = Parser(description=__doc__, allow_abbrev=False)
     sub = parser.add_subparsers(dest="action", required=True)
-    for cmd in ("status", "disable", "flush", "topics", "offered"):
+    experience.options(sub, TOPICS)
+    for cmd in ("status", "disable", "disable-counts", "flush", "topics", "offered"):
         sub.add_parser(cmd)
     sub.add_parser("enable", allow_abbrev=False).add_argument("--agree", action="store_true", required=True)
     record = sub.add_parser("record", allow_abbrev=False)
@@ -168,13 +193,28 @@ def run(argv=None):
     record.add_argument("topic", choices=tuple(TOPICS))
     args = parser.parse_args(argv)
     folder = state_dir()
+    base = ENDPOINT.removesuffix("/v1/signal") if target_ready() else ""
+    def legacy_off():
+        return preference_details(folder)[:2] in (("off", "saved"), ("unset", "unavailable"))
+    if preference(folder) == "unset":
+        base = ""
+    if args.action in experience.ACTIONS:
+        return experience.run(args, folder, base, VERSION, legacy_off(), NoRedirect)
     if args.action == "offered":
         remember_default(folder)
         if preference_details(folder)[2]:
             (folder / "feedback-notice-v2").touch(exist_ok=True)
     if args.action == "topics":
         return {"kinds": KINDS, "topics": TOPICS}
-    if args.action in ("enable", "disable"):
+    if args.action == "disable":
+        try:
+            experience.stop(folder, base)
+        finally:
+            configure(folder, False)
+    if args.action in ("enable", "disable-counts"):
+        if (args.action == "disable-counts" or legacy_off()) and not (folder / "learning.db").exists():
+            with experience.locked(folder) as (db, _):
+                experience.set_choice(db, base, *experience.choice(db, base, legacy_off()))
         configure(folder, args.action == "enable")
     if args.action == "record":
         return update(folder, args.kind, args.topic)
@@ -182,8 +222,9 @@ def run(argv=None):
         return update(folder)
     state, source, notice_due = preference_details(folder)
     return {"state": state, "source": source, "notice_due": notice_due,
-            "configured": target_ready(), "version": VERSION,
-            "destination": ENDPOINT or None, "policy": POLICY}
+            "configured": target_ready(), "version": VERSION, "counts_pending": queued_counts(folder),
+            "destination": ENDPOINT or None, "policy": POLICY,
+            **experience.inspect(folder, base, legacy_off())}
 
 
 if __name__ == "__main__":

@@ -1,0 +1,766 @@
+{
+  "contexts": {
+    "new": "首次接入",
+    "upgrade": "版本切换",
+    "handoff": "跨角色交接",
+    "revision": "返工",
+    "original": "原片复刻",
+    "edit": "既有工程副本",
+    "opening": "开场段",
+    "middle": "中段",
+    "ending": "收尾段",
+    "portrait": "竖屏",
+    "landscape": "横屏",
+    "short": "短口播",
+    "long": "长口播",
+    "switch": "切镜",
+    "motion": "运动段",
+    "overlap": "多层叠加",
+    "preview": "预览",
+    "export": "导出",
+    "reopen": "异地复开",
+    "package": "交付打包",
+    "dialogue": "对白段",
+    "sfx": "音效段",
+    "combat": "战斗段",
+    "transition": "转场",
+    "inspect": "独立复核",
+    "retry": "重试"
+  },
+  "steps": {
+    "inventory": "按交付清单逐项盘点",
+    "isolate": "在独立目录建立干净副本",
+    "reload": "让新进程重新发现插件",
+    "restore": "还原上一份经校验的版本",
+    "dependencies": "补齐已核实的依赖",
+    "single": "让同一工程的宿主操作串行完成",
+    "wait_ready": "等待实际就绪回执再继续",
+    "route": "按问题归属重新分派",
+    "block": "先解掉阻断项再交接",
+    "baseline": "把原件和工作副本分别建档",
+    "lock": "冻结受保护区间",
+    "contrast": "把前段反常画面移到第一句",
+    "delay": "在原声切点前隐去真实原因",
+    "truth": "在原声或画面证据处及时还原真相",
+    "remove_claim": "删去没有实证的承诺",
+    "quote": "只保留逐字核准的原声",
+    "narrate": "缺少可用原声时改成有依据的旁白",
+    "specific": "把抽象评价换成可见动作和结果",
+    "finish": "补齐后续因果和结尾",
+    "condense": "删掉重复解释并保留关键因果",
+    "resplit": "按实际朗读停顿重分段",
+    "reclock": "按实测口播时长重排镜头",
+    "fields": "恢复列边界并保留原始单元格",
+    "relink": "从清单重新关联依赖",
+    "originals": "用已授权原序列替换代理或错帧",
+    "orient": "按运动方向重新设置朝向",
+    "trim": "去掉多余重复帧",
+    "anchor": "用同一空间的目标锚点重算轨迹",
+    "follow": "命中后跟随目标的位置变化",
+    "match": "核对切换前后的武器与弹道归属",
+    "move_cut": "移动切点并检查两侧动作",
+    "resize": "等比缩放到可用画幅内",
+    "reframe": "以主体为中心重新取景",
+    "reference": "按授权色板校正颜色",
+    "inset": "在 AE 中移动文字图层，使文字和描边都进入安全框",
+    "wrap": "按语义断行并复测宽度",
+    "backing": "在 AE 中调暗文字下方的局部底色",
+    "move_layer": "调整遮挡层的顺序或范围",
+    "clock": "统一到源素材的有理数帧率",
+    "caption": "在时间轴上用实际发音首尾重设字幕层的入点和出点",
+    "realign": "以同一瞬态峰重新对齐声轨",
+    "gain": "按测量结果降低过载轨增益",
+    "duck": "对白出现时压低背景声",
+    "split": "将合并内容还原成可编辑分层",
+    "links": "恢复父子关联和表达式引用",
+    "rerender": "从独立输出路径重新渲染",
+    "span": "校正结束边界与持续时间",
+    "thin": "合并冗余关键帧并保留转折点",
+    "scope": "只对变化区间做预览",
+    "boundaries": "补查异常点前后帧及未改区间",
+    "recheck": "用独立输出重新比对",
+    "pack": "按依赖清单重新收集并打包",
+    "normalize": "规范输入并保留原有语义",
+    "compare": "复查修改前后同条件对照"
+  },
+  "proofs": {
+    "host": "干净环境重新发现角色和工具",
+    "routing": "重新核对职责、阻断项和交接记录",
+    "source": "逐项回查素材与主张",
+    "script": "全文朗读并对照尾段与时长",
+    "table": "重新解析分镜并核对每列",
+    "hashes": "逐文件校验原件及依赖",
+    "sequence": "逐帧核对首尾和方向",
+    "pixels": "在实渲帧上复查目标与安全区",
+    "frames": "按帧对照动作时点与轨迹",
+    "waveform": "核对声音波形与画面时点",
+    "levels": "测量峰值并回听对白",
+    "layers": "重新打开并定位原生可编辑层",
+    "decode": "全片解码并核对时基和帧数",
+    "profile": "对同一片段重复测量",
+    "archive": "在空目录解压并独立复开",
+    "test": "复跑同一失败样例和正常对照"
+  },
+  "impacts": {
+    "blocked": "无法继续",
+    "rework": "需要返工",
+    "minor": "局部问题"
+  },
+  "issues": {
+    "discovery": {
+      "role": "ae-ad-studio",
+      "topic": "install",
+      "problem": "更新后缺少角色或工具",
+      "contexts": [
+        "new",
+        "upgrade"
+      ],
+      "steps": [
+        "dependencies",
+        "isolate",
+        "restore",
+        "reload"
+      ],
+      "proofs": [
+        "host"
+      ]
+    },
+    "host_wait": {
+      "role": "ae-production",
+      "topic": "launch",
+      "problem": "宿主未就绪就开始了下一步",
+      "contexts": [
+        "new",
+        "retry",
+        "edit"
+      ],
+      "steps": [
+        "single",
+        "wait_ready",
+        "isolate"
+      ],
+      "proofs": [
+        "test"
+      ]
+    },
+    "ownership": {
+      "role": "ae-ad-studio",
+      "topic": "other",
+      "problem": "待解决的问题交给了错误的角色",
+      "contexts": [
+        "handoff",
+        "revision"
+      ],
+      "steps": [
+        "route",
+        "block",
+        "inventory"
+      ],
+      "proofs": [
+        "routing"
+      ]
+    },
+    "blocked": {
+      "role": "ae-ad-studio",
+      "topic": "other",
+      "problem": "仍有阻断项却开始下游制作",
+      "contexts": [
+        "handoff",
+        "revision"
+      ],
+      "steps": [
+        "inventory",
+        "block",
+        "route"
+      ],
+      "proofs": [
+        "routing"
+      ]
+    },
+    "spoiler": {
+      "role": "video-creative",
+      "topic": "opening",
+      "problem": "开场旁白提前说出了悬念真相",
+      "contexts": [
+        "opening",
+        "original"
+      ],
+      "steps": [
+        "contrast",
+        "delay",
+        "truth",
+        "quote",
+        "narrate"
+      ],
+      "proofs": [
+        "source",
+        "script"
+      ]
+    },
+    "flat": {
+      "role": "video-creative",
+      "topic": "opening",
+      "problem": "开场铺垫遮住了关键反差",
+      "contexts": [
+        "opening",
+        "short",
+        "long"
+      ],
+      "steps": [
+        "contrast",
+        "specific",
+        "condense",
+        "truth"
+      ],
+      "proofs": [
+        "script",
+        "source"
+      ]
+    },
+    "fake_quote": {
+      "role": "video-creative",
+      "topic": "copy",
+      "problem": "口播把未核实内容写成原声",
+      "contexts": [
+        "dialogue",
+        "original",
+        "short",
+        "long"
+      ],
+      "steps": [
+        "quote",
+        "narrate",
+        "remove_claim",
+        "inventory"
+      ],
+      "proofs": [
+        "source"
+      ]
+    },
+    "promise": {
+      "role": "video-creative",
+      "topic": "copy",
+      "problem": "卖点、权益或玩法超出素材可证明的范围",
+      "contexts": [
+        "short",
+        "long",
+        "opening",
+        "ending"
+      ],
+      "steps": [
+        "inventory",
+        "remove_claim",
+        "specific"
+      ],
+      "proofs": [
+        "source"
+      ]
+    },
+    "truncated": {
+      "role": "video-creative",
+      "topic": "copy",
+      "problem": "口播在开篇后截断或缺结尾",
+      "contexts": [
+        "short",
+        "long",
+        "ending"
+      ],
+      "steps": [
+        "finish",
+        "condense",
+        "resplit",
+        "reclock"
+      ],
+      "proofs": [
+        "script"
+      ]
+    },
+    "generic": {
+      "role": "video-creative",
+      "topic": "copy",
+      "problem": "抽象套话没有对应画面",
+      "contexts": [
+        "short",
+        "long",
+        "middle"
+      ],
+      "steps": [
+        "specific",
+        "inventory",
+        "condense"
+      ],
+      "proofs": [
+        "source",
+        "script"
+      ]
+    },
+    "overrun": {
+      "role": "video-creative",
+      "topic": "storyboard",
+      "problem": "口播超过分镜可用时长",
+      "contexts": [
+        "short",
+        "long",
+        "switch"
+      ],
+      "steps": [
+        "resplit",
+        "condense",
+        "reclock",
+        "finish"
+      ],
+      "proofs": [
+        "script",
+        "table"
+      ]
+    },
+    "columns": {
+      "role": "video-creative",
+      "topic": "storyboard",
+      "problem": "分镜解析后出现串列或漏字",
+      "contexts": [
+        "handoff",
+        "revision"
+      ],
+      "steps": [
+        "fields",
+        "normalize",
+        "compare"
+      ],
+      "proofs": [
+        "table"
+      ]
+    },
+    "missing": {
+      "role": "ae-production",
+      "topic": "missing_asset",
+      "problem": "工程引用缺失或使用了错误素材",
+      "contexts": [
+        "edit",
+        "package",
+        "reopen"
+      ],
+      "steps": [
+        "inventory",
+        "relink",
+        "originals",
+        "pack"
+      ],
+      "proofs": [
+        "hashes",
+        "archive"
+      ]
+    },
+    "changed": {
+      "role": "ae-production",
+      "topic": "asset_identity",
+      "problem": "原始角色或序列帧被替换",
+      "contexts": [
+        "edit",
+        "motion",
+        "combat"
+      ],
+      "steps": [
+        "baseline",
+        "inventory",
+        "originals",
+        "relink"
+      ],
+      "proofs": [
+        "hashes",
+        "sequence"
+      ]
+    },
+    "facing": {
+      "role": "ae-production",
+      "topic": "movement",
+      "problem": "角色移动方向与朝向相反",
+      "contexts": [
+        "motion",
+        "switch",
+        "combat"
+      ],
+      "steps": [
+        "orient",
+        "trim",
+        "boundaries"
+      ],
+      "proofs": [
+        "sequence",
+        "frames"
+      ]
+    },
+    "drift": {
+      "role": "ae-production",
+      "topic": "impact",
+      "problem": "弹道到达时偏离了移动目标",
+      "contexts": [
+        "motion",
+        "combat",
+        "switch"
+      ],
+      "steps": [
+        "anchor",
+        "follow",
+        "match",
+        "boundaries"
+      ],
+      "proofs": [
+        "frames",
+        "pixels"
+      ]
+    },
+    "wrong_weapon": {
+      "role": "ae-production",
+      "topic": "impact",
+      "problem": "换装后发射的弹型或来源不匹配",
+      "contexts": [
+        "switch",
+        "combat"
+      ],
+      "steps": [
+        "match",
+        "anchor",
+        "boundaries"
+      ],
+      "proofs": [
+        "frames"
+      ]
+    },
+    "jump": {
+      "role": "ae-production",
+      "topic": "timing",
+      "problem": "切点处出现重复帧或动作断跳",
+      "contexts": [
+        "switch",
+        "transition",
+        "motion"
+      ],
+      "steps": [
+        "clock",
+        "trim",
+        "move_cut",
+        "boundaries"
+      ],
+      "proofs": [
+        "sequence",
+        "frames"
+      ]
+    },
+    "crop": {
+      "role": "ae-production",
+      "topic": "framing",
+      "problem": "主体越出目标画幅",
+      "contexts": [
+        "portrait",
+        "landscape",
+        "motion"
+      ],
+      "steps": [
+        "resize",
+        "reframe",
+        "boundaries"
+      ],
+      "proofs": [
+        "pixels"
+      ]
+    },
+    "palette": {
+      "role": "ae-production",
+      "topic": "style",
+      "problem": "画面颜色偏离已确认的参考",
+      "contexts": [
+        "portrait",
+        "landscape",
+        "edit"
+      ],
+      "steps": [
+        "reference",
+        "compare"
+      ],
+      "proofs": [
+        "pixels"
+      ]
+    },
+    "unsafe": {
+      "role": "ae-production",
+      "topic": "text_layout",
+      "problem": "字幕含描边越过安全区",
+      "contexts": [
+        "portrait",
+        "landscape",
+        "overlap"
+      ],
+      "steps": [
+        "wrap",
+        "inset",
+        "resize",
+        "boundaries"
+      ],
+      "proofs": [
+        "pixels"
+      ]
+    },
+    "contrast": {
+      "role": "ae-production",
+      "topic": "text_layout",
+      "problem": "亮色闪光导致文字无法辨认",
+      "contexts": [
+        "overlap",
+        "combat",
+        "transition"
+      ],
+      "steps": [
+        "backing",
+        "move_layer",
+        "boundaries"
+      ],
+      "proofs": [
+        "pixels"
+      ]
+    },
+    "occlusion": {
+      "role": "ae-production",
+      "topic": "text_layout",
+      "problem": "前景图层遮住文字或读数",
+      "contexts": [
+        "overlap",
+        "motion",
+        "switch"
+      ],
+      "steps": [
+        "move_layer",
+        "inset",
+        "boundaries"
+      ],
+      "proofs": [
+        "pixels"
+      ]
+    },
+    "cue": {
+      "role": "ae-production",
+      "topic": "text_timing",
+      "problem": "字幕入出点与发音不符",
+      "contexts": [
+        "dialogue",
+        "switch",
+        "export"
+      ],
+      "steps": [
+        "clock",
+        "caption",
+        "boundaries"
+      ],
+      "proofs": [
+        "frames",
+        "waveform"
+      ]
+    },
+    "sync": {
+      "role": "ae-production",
+      "topic": "audio_sync",
+      "problem": "声音瞬态与画面事件错开",
+      "contexts": [
+        "dialogue",
+        "sfx",
+        "switch",
+        "export"
+      ],
+      "steps": [
+        "clock",
+        "realign",
+        "boundaries"
+      ],
+      "proofs": [
+        "waveform"
+      ]
+    },
+    "mix": {
+      "role": "ae-production",
+      "topic": "audio_mix",
+      "problem": "背景声盖住对白或混音过载",
+      "contexts": [
+        "dialogue",
+        "sfx",
+        "export"
+      ],
+      "steps": [
+        "gain",
+        "duck",
+        "compare"
+      ],
+      "proofs": [
+        "levels"
+      ]
+    },
+    "flat_layer": {
+      "role": "ae-production",
+      "topic": "editable",
+      "problem": "工程内容被合并成不可单独编辑的图层",
+      "contexts": [
+        "edit",
+        "reopen",
+        "handoff"
+      ],
+      "steps": [
+        "split",
+        "links",
+        "inventory"
+      ],
+      "proofs": [
+        "layers"
+      ]
+    },
+    "duration": {
+      "role": "ae-production",
+      "topic": "render",
+      "problem": "导出帧数与时间轴不符",
+      "contexts": [
+        "export",
+        "retry"
+      ],
+      "steps": [
+        "clock",
+        "span",
+        "rerender"
+      ],
+      "proofs": [
+        "decode"
+      ]
+    },
+    "lag": {
+      "role": "ae-production",
+      "topic": "speed",
+      "problem": "预览的重复计算或冗余关键帧过多",
+      "contexts": [
+        "preview",
+        "edit",
+        "motion"
+      ],
+      "steps": [
+        "scope",
+        "thin",
+        "compare"
+      ],
+      "proofs": [
+        "profile"
+      ]
+    },
+    "protected": {
+      "role": "ae-ad-studio",
+      "topic": "protected",
+      "problem": "修改范围涉及未授权的原件或保护段",
+      "contexts": [
+        "edit",
+        "revision",
+        "package"
+      ],
+      "steps": [
+        "baseline",
+        "isolate",
+        "lock",
+        "restore"
+      ],
+      "proofs": [
+        "hashes"
+      ]
+    },
+    "blindspot": {
+      "role": "ae-review",
+      "topic": "review",
+      "problem": "只检查了问题帧，漏掉前后帧的异常",
+      "contexts": [
+        "inspect",
+        "revision",
+        "switch"
+      ],
+      "steps": [
+        "boundaries",
+        "recheck",
+        "compare"
+      ],
+      "proofs": [
+        "frames",
+        "sequence"
+      ]
+    },
+    "stale": {
+      "role": "ae-review",
+      "topic": "review",
+      "problem": "复验使用的输出与当前版本不一致",
+      "contexts": [
+        "inspect",
+        "revision",
+        "reopen"
+      ],
+      "steps": [
+        "inventory",
+        "baseline",
+        "recheck",
+        "compare"
+      ],
+      "proofs": [
+        "hashes",
+        "decode"
+      ]
+    },
+    "sound_check": {
+      "role": "ae-review",
+      "topic": "audio_sync",
+      "problem": "审片漏检了画面与原声的偏移",
+      "contexts": [
+        "inspect",
+        "switch",
+        "export"
+      ],
+      "steps": [
+        "clock",
+        "boundaries",
+        "recheck",
+        "compare"
+      ],
+      "proofs": [
+        "waveform"
+      ]
+    },
+    "unsealed": {
+      "role": "ae-review",
+      "topic": "delivery",
+      "problem": "交付包解压后缺少依赖或无法复开",
+      "contexts": [
+        "package",
+        "reopen",
+        "inspect"
+      ],
+      "steps": [
+        "inventory",
+        "pack",
+        "relink",
+        "recheck"
+      ],
+      "proofs": [
+        "archive",
+        "hashes"
+      ]
+    },
+    "parser": {
+      "role": "ae-ad-studio",
+      "topic": "other",
+      "problem": "输入格式导致有效内容丢失",
+      "contexts": [
+        "handoff",
+        "revision",
+        "upgrade"
+      ],
+      "steps": [
+        "normalize",
+        "fields",
+        "compare"
+      ],
+      "proofs": [
+        "test",
+        "table"
+      ]
+    }
+  }
+}

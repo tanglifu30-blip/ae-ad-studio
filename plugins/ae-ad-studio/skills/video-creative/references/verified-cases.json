@@ -1,0 +1,11 @@
+[
+  {
+    "issue": "fake_quote",
+    "context": "original",
+    "steps": [
+      "inventory",
+      "narrate"
+    ],
+    "proof": "source"
+  }
+]

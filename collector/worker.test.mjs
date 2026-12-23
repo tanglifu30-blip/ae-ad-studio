@@ -192,3 +192,105 @@ test("retain previous counter protocol and count the current release", async t =
     assert.equal(rows("SELECT n FROM daily WHERE v='"+v+"'")[0].n,1);
   }
 });
+
+const diag = { v: "0.9.0", kind: "error", issue: "cue", context: "dialogue", impact: "rework",
+  policy: "diagnostics-v1", nonce: "ac".repeat(16) };
+const lesson = { v: "0.9.0", issue: "cue", context: "dialogue", steps: ["clock", "caption"],
+  proof: "waveform", confirmed: true, consent: "once", policy: "lesson-v1", nonce: "dc".repeat(16) };
+const submit = (env, path, data, headers = {}) => worker.fetch(new Request(base + "/v2/" + path, {
+  method: "POST", headers: { "Content-Type": "application/json", ...headers },
+  body: typeof data === "string" ? data : JSON.stringify(data),
+}), env);
+
+test("diagnostics and lessons stay separate, derive ownership and never count twice", async t => {
+  const {env, rows} = setup(t);
+  for (const [name, body] of [["diagnostic", diag], ["lesson", lesson]]) {
+    for (let i=0; i<2; i++) assert.equal((await submit(env, name, body)).status, 204);
+    assert.equal((await worker.fetch(new Request(base+"/v2/"+name),env)).status,405);
+    assert.equal((await submit(env, name+"?extra=value", body)).status,400);
+  }
+  assert.deepEqual(rows("SELECT * FROM daily"), []);
+  assert.deepEqual(rows("SELECT * FROM diagnostic_daily"), [{
+    day: "2026-09-20", v: "0.9.0", kind: "error", role: "ae-production", topic: "text_timing",
+    issue: "cue", context: "dialogue", impact: "rework", n: 1,
+  }]);
+  assert.deepEqual(rows("SELECT * FROM lesson_daily"), [{
+    day: "2026-09-20", v: "0.9.0", role: "ae-production", topic: "text_timing",
+    issue: "cue", context: "dialogue", steps: "clock.caption", proof: "waveform", n: 1,
+  }]);
+  const other = {...lesson, nonce:"dd".repeat(16)};
+  assert.equal((await submit(env, "lesson", other)).status,204);
+  assert.deepEqual(rows("SELECT n FROM lesson_daily"),[{n:2}]);
+  assert.equal(rows("SELECT * FROM dedupe").length,3);
+});
+
+test("require the exact consent, resolution and codes and reject all unbounded content", async t => {
+  const {env,rows} = setup(t);
+  for (const patch of [
+    {confirmed:false},{confirmed:1},{confirmed:null},{consent:"always"},{consent:undefined},
+    {role:"ae-review"},{topic:"other"},{details:"raw text"},{proof:"levels"},{proof:"__proto__"},
+    {issue:"__proto__"},{v:"0.8.2"},{v:"0.9.00"},{policy:"diagnostics-v1"},{context:"opening"},
+    {steps:[]},{steps:["caption","caption"]},{steps:"caption"},{steps:["clock",{}]},
+    {steps:["clock","gain"]},{steps:["caption","clock","boundaries","compare","duck"]},
+    {steps:["raw input"]},{steps:[["caption"]]},{nonce:"x".repeat(32)},
+  ]) {
+    assert.equal((await submit(env,"lesson",{...lesson,...patch})).status,400,JSON.stringify(patch));
+  }
+  for (const patch of [{v:"0.7.5"},{role:"ae-review"},{impact:"toString"},{impact:"major"},{policy:"lesson-v1"},
+                        {message:"free"},{kind:"bad"},{issue:"not_in_catalog"},{context:"../"}]) {
+    assert.equal((await submit(env,"diagnostic",{...diag,...patch})).status,400);
+  }
+  assert.equal((await submit(env,"lesson",JSON.stringify(lesson).replace("{",'{"confirmed":false,'))).status,400);
+  assert.equal((await submit(env,"lesson",JSON.stringify(lesson).replace("cue","\\u0063ue"))).status,400);
+  assert.equal((await submit(env,"lesson",JSON.stringify(lesson)+" ".repeat(513))).status,413);
+  assert.equal((await submit(env,"lesson",lesson,{"Content-Encoding":"gzip"})).status,415);
+  for (const name of ["lesson_daily","diagnostic_daily","daily","dedupe"]) {
+    assert.deepEqual(rows("SELECT * FROM "+name),[]);
+  }
+});
+
+test("catalog covers all roles and all topics with valid combinations", async t => {
+  const {env,rows}=setup(t);
+  const catalog=JSON.parse(readFileSync(new URL(
+    "../plugins/ae-ad-studio/skills/ae-ad-studio/scripts/case-catalog.json",import.meta.url)));
+  let index=0;
+  for(const [issue,item] of Object.entries(catalog.issues)) {
+    const body={...lesson,issue,context:item.contexts[0],steps:item.steps.slice(0,4),
+      proof:item.proofs[0],nonce:(++index).toString(16).padStart(32,"0")};
+    assert.equal((await submit(env,"lesson",body)).status,204,issue);
+    const out=rows("SELECT issue,topic,role FROM lesson_daily").find(x=>x.issue===issue);
+    assert.equal(out.role,item.role);
+    assert.equal(out.topic,item.topic);
+  }
+  assert.deepEqual(rows("SELECT COUNT(DISTINCT role) roles, COUNT(DISTINCT topic) topics FROM lesson_daily"),
+    [{roles:4,topics:Object.keys(topics).length}]);
+});
+
+test("30 days for detailed aggregates, 90 for counters, 48 hours for replay hashes", async t => {
+  const {env,send,rows}=setup(t);
+  await send();
+  await submit(env,"lesson",lesson);
+  await submit(env,"diagnostic",diag);
+  t.mock.timers.tick(29*day);
+  await worker.scheduled({},env);
+  assert.equal(rows("SELECT * FROM dedupe").length,0);
+  for (const table of ["daily","lesson_daily","diagnostic_daily"]) assert.equal(rows("SELECT * FROM "+table).length,1);
+  t.mock.timers.tick(day);
+  await worker.scheduled({},env);
+  assert.equal(rows("SELECT * FROM daily").length,1);
+  for (const table of ["lesson_daily","diagnostic_daily"]) assert.equal(rows("SELECT * FROM "+table).length,0);
+});
+
+test("new tables are additive, transaction failures and rate limits leave no partial submission", async t => {
+  const {env,send,sql,rows}=setup(t);
+  await send();
+  sql.exec(schema);
+  assert.deepEqual(rows("SELECT n FROM daily"),[{n:1}]);
+  sql.exec("CREATE TRIGGER fail_lesson BEFORE INSERT ON dedupe BEGIN SELECT RAISE(ABORT,'reject'); END");
+  assert.equal((await submit(env,"lesson",lesson)).status,503);
+  assert.deepEqual(rows("SELECT * FROM lesson_daily"),[]);
+  env.SIGNAL_LIMITER.limit=async()=>({success:false});
+  assert.equal((await submit(env,"diagnostic",diag)).status,429);
+  assert.deepEqual(rows("SELECT * FROM diagnostic_daily"),[]);
+  assert.equal((await worker.fetch(new Request("http://collector.invalid/v2/lesson"),env)).status,400);
+});
