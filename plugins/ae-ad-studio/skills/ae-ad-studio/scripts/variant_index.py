@@ -48,6 +48,8 @@ def player(baseline,pfile,sfile,audit,located,output):
         ordered={f:n for f,n in markers}
         cfg['variants'].append(dict(code=key,label=row['label'],name=spec['outputs'][key]['name'],duration=doc['cut'],pair=row['pair'],clean=row['clean'],poster=poster,note=row['note'],edit=row['edit'],marks=list(ordered.items())))
     template=(HOME/'templates/variant-review.html').read_text(encoding='utf8')
+    if len(films)==1:
+        template=template.replace('<kbd>1</kbd><kbd>2</kbd><kbd>3</kbd>同帧换版','<kbd>1</kbd>定位当前版本')
     encoded=json.dumps(cfg,ensure_ascii=False,separators=(',',':'),allow_nan=False).replace('&',r'\u0026').replace('<',r'\u003c').replace('>',r'\u003e').replace('\u2028',r'\u2028').replace('\u2029',r'\u2029')
     write(out,template.replace('@@TITLE@@',html.escape(cfg['title'])).replace('@@DATA@@',encoded),new=True)
     return dict(comps=len(panels),layers=len(records),new=sum(not x['old']for x in panels),variants=films,sha256=sha(out))

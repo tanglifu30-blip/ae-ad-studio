@@ -151,6 +151,11 @@ def build(where,plan,ver,remaining=None,source=None):
     version=get_version(root,ver)
     require(not version.exists(),'该版已存在，请使用新编号')
     doc=normalize(root,j,read(plan),ver)
+    from preflight import layout,measure
+    text=layout(doc,j)
+    require(text['ok'],'文字安全区需复核，先运行 repair '+str(text['issues'][:4]))
+    regions=measure(doc)
+    require('error' not in regions,regions.get('error'))
     metrics,files=validate_sources(root,j,doc,base)
     from rules import evaluate
     qa=evaluate(doc)
@@ -199,7 +204,7 @@ def build(where,plan,ver,remaining=None,source=None):
     atomic(version/'state.json',dict(id=j['id'],version=ver,stage='built',title=j['title']))
     from lifecycle import own
     own(root,version,'version')
-    return {'aep':str(bundle/'Master.aep'),'audit':result,'files':len(files),'pending_visual_checks':qa['pending'],'review':metrics['review']}
+    return {'aep':str(bundle/'Master.aep'),'audit':result,'files':len(files),'pending_visual_checks':qa['pending'],'review':metrics['review'],'text':text,'automatic_regions':regions}
 
 def prepared(where,ver,check_reference=True):
     root,j=project(where,check_reference)

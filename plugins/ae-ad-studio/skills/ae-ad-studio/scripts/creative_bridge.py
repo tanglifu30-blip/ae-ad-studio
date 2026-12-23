@@ -119,7 +119,9 @@ def assemble(baseline,planpath,specpath,dest,work):
     require(spec['original_sha256']==sha(original),'基准 AEP 已变化')
     require(spec['plan_sha256']==sha(Path(planpath)),'分镜变化，需重新绑定')
     require(spec.get('schema')=='ae-ad-studio/variant-art-1','开头图层计划格式错误')
-    result=join(spec,plan,base,j)
+    from preflight import inspect_intro
+    result,bounds=inspect_intro(spec,plan,base,j)
+    require(bounds['ok'],'开头文字需复核，运行 fit-text '+str(bounds['issues'][:4]))
     dest.parent.mkdir(exist_ok=True,parents=True)
     folder=dest.parent/'Media'
     if not folder.exists():shutil.copytree(baseline/'Media',folder)
@@ -142,7 +144,7 @@ def assemble(baseline,planpath,specpath,dest,work):
     receipt=dict(zip('comps layers files new_text new_shape new_transform_keys text_edit position_edit'.split(),map(int,mark.groups())))
     require(receipt['comps']==result['summary']['comps'] and receipt['layers']==result['summary']['layers'] and receipt['files']==len(files),'复开结构不符')
     require(sha(original)==spec['original_sha256'] and media_check(base,folder)==files==media_check(base,baseline/'Media'),'基准或交付文件变更')
-    record=dict(version=VERSION,base=spec['original_sha256'],plan=sha(Path(planpath)),spec=sha(Path(specpath)),aep=sha(dest),native=receipt,metrics=result['summary'],assets=files)
+    record=dict(text_layout=bounds,version=VERSION,base=spec['original_sha256'],plan=sha(Path(planpath)),spec=sha(Path(specpath)),aep=sha(dest),native=receipt,metrics=result['summary'],assets=files)
     dump(work/'audit.json',record)
     return record
 
@@ -151,10 +153,20 @@ if __name__=='__main__':
     actions=cli.add_subparsers(dest='cmd',required=True)
     ab=actions.add_parser('build')
     for x in ('baseline','plan','spec','aep','work'):ab.add_argument('--'+x,type=Path,required=True)
+    fit=actions.add_parser('fit-text')
+    for x in ('baseline','plan','spec','output'):fit.add_argument('--'+x,type=Path,required=True)
     sb=actions.add_parser('map')
     for x in ('board','project','output'):sb.add_argument('--'+x,type=Path,required=True)
     args=cli.parse_args()
-    if args.cmd=='map':
+    if args.cmd=='fit-text':
+        from preflight import inspect_intro
+        spec=read(args.spec)
+        require(spec['original_sha256']==sha(args.baseline/'Master.aep') and spec['plan_sha256']==sha(args.plan),'输入已改变')
+        _,report=inspect_intro(spec,read(args.plan),read(args.baseline/'source.json'),read(args.baseline/'project.json'),fix=True)
+        print(pack(report))
+        if not report['ok']:raise SystemExit(2)
+        dump(args.output,spec,new=True)
+    elif args.cmd=='map':
         j=read(args.project)
         dump(args.output,board_to_layers(read(args.board),j['rate'],j['width'],j['height'],limit=j['frames']),new=True)
     else:print(json.dumps(assemble(args.baseline,args.plan,args.spec,args.aep,args.work)['native'],ensure_ascii=False))

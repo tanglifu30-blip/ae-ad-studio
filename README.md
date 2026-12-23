@@ -55,6 +55,10 @@ python -B -X utf8 .\plugins\ae-ad-studio\skills\ae-ad-studio\scripts\ae_studio.p
 
 只有 MP4 时，先拆镜和盘点可用素材。单个视频无法自动恢复原工程全部图层。复用正文和逐帧一致性检查取决于源工程、编码及可用素材。文案初筛无法判断广告平台审核结果。
 
+## 接入已有 AE 工程
+
+可以提供可信 AEP、保持相对路径的素材目录、目标合成和对应成片，无需手写工程描述文件。插件在新副本中建立索引，支持明确指定的静态文字改稿、工程迁移和渲染。暂不支持任意工程的无损反向生成。新时间轴增加了动态文字安全区预检、可修复问题的候选稿，以及名牌去底板的自动取样与实渲验证。参见[操作步骤与限制](plugins/ae-ad-studio/skills/ae-ad-studio/references/workflow.md)。
+
 ## 反馈与更新
 
 **分类统计默认关闭**。明确同意后，技能可对本次制作中收到的修改要求、错误、不满意和已解决反馈自动分类。无需每次填表。可随时说“关闭匿名反馈”。详见[数据范围与撤回](docs/privacy.md)。遇到需要精确复现的问题，可以另行使用[公开表单](docs/feedback.md)。
@@ -66,3 +70,9 @@ python -B -X utf8 .\plugins\ae-ad-studio\skills\ae-ad-studio\scripts\ae_studio.p
 所需宿主、软件、字体及素材需另行具备使用条件。项目独立开发，与 Adobe、OpenAI 无官方隶属关系。第三方运行库的许可见[依赖声明](plugins/ae-ad-studio/creative/server/THIRD_PARTY_NOTICES.txt)。
 
 [制作工作流](plugins/ae-ad-studio/skills/ae-ad-studio/references/creative.md) · [维护及回归](docs/maintenance.md)
+
+### 可选的使用前更新
+
+从 0.7.4 起，使用官方 GitHub 默认分支安装的用户可告诉 Codex “同意在使用 AE Ad Studio 前自动升级”。默认关闭，首次切换到支持本功能的版本需手动升级一次。用户明确同意后，技能在本机执行 ae_studio.py 的 updates enable --agree，随后每次任务开始的 doctor 检查 GitHub 正式版。updates status 查看状态，updates disable 撤回同意。固定标签、本地 ZIP 和其他来源不会自动换源。更新和匿名反馈可分别选择。
+
+新版先在临时目录安装，核对发布标签、市场来源和插件文件后调用 Codex 市场升级。普通网络错误延后，升级校验失败时尝试恢复市场和插件缓存。遇到断电、占用或系统权限拒绝写回，需要保留恢复目录并核查。已打开的对话可能需要重新加载或新建会话。

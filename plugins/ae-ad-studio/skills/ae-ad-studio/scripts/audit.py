@@ -92,6 +92,10 @@ def remeasure(where,ver,extra=None):
     for q in structure['rules']:
         if q['state']!='pass' or (q.get('picture')=='manual' and q['rule']not in saved_names):
             if q['rule']not in follow['objects']:follow['objects'].append(q['rule'])
+    layout=read(d/'checks.json').get('text_layout',{})
+    if layout.get('requires_review'):
+        follow['text_warnings']=layout['warnings']
+        pending=True
     if pending or structure['failures']:follow.update(required=True,action='recheck')
     return {'version':ver,'plugin':VERSION,'status':'fail'if structure['failures']or measured['failures']or any(q['state']=='fail'for q in saved)else (
               'manual'if measured['manual']or pending else 'pass'),

@@ -1,4 +1,4 @@
-// 0.7.3 — offline creative tools. No credentials, stdout logs, persistence or network.
+// 0.7.4 — offline creative tools. No credentials, stdout logs, persistence or network.
 import { fileURLToPath } from 'node:url';
 import { McpServer } from '@modelcontextprotocol/server';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
@@ -12,7 +12,7 @@ const answer=(data:unknown)=>({content:[{type:'text' as const,text:JSON.stringif
 const ro={readOnlyHint:true,openWorldHint:false,destructiveHint:false,idempotentHint:true};
 const text=z.string().trim().min(1).max(24000);
 function make(){
- const m=new McpServer({name:'ae-creative',version:'0.7.3'},{instructions:'按已验证的素材选择创意。只提供创意、初筛和分镜数据，AE 在本机执行。不会保存脚本或上传反馈。'});
+ const m=new McpServer({name:'ae-creative',version:'0.7.4'},{instructions:'按已验证的素材选择创意。只提供创意、初筛和分镜数据，AE 在本机执行。不会保存脚本或上传反馈。'});
  m.registerTool('get_creative_patterns',{title:'买量创意检索',description:'按品类或编号查询结构、开头和风险，条目状态为创作草稿。',annotations:ro,
  inputSchema:z.object({genre:z.string().max(40).optional(),keyword:z.string().max(50).optional(),ids:z.array(z.string().max(60)).max(17).optional(),limit:z.number().int().positive().max(17).default(6)})},
  async a=>answer({bundle_version:library.version,patterns:library.search(a).map(PatternLibrary.brief)}));

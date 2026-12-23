@@ -66,7 +66,52 @@ def belt_motion(a,b,region,limit=9,axis=0):
         return cv.absdiff(u,crop(b,[x+dx,y+dy,w,h])).mean()
     return min(sorted(range(-limit,limit+1),key=abs),key=cost)
 
-def matte_proof(root,j,doc,src,temp,r,ids):
+def opaque_cores(seen,hidden,inside):
+    """Freeze stroke samples from the ordinary A/B render, before matte rendering."""
+    boxes=[]
+    for box in inside:
+        x,y,w,h=box
+        delta=cv.absdiff(crop(seen,box),crop(hidden,box)).max(axis=2)
+        floor=max(24,float(np.quantile(delta,.95))*.55)
+        # Prefer pixels surrounded by a full 5x5 strong difference. For finer
+        # strokes accept 3x3 support. Never sample a single pixel or block noise.
+        picked=[]
+        for size in (5,3):
+            if min(w,h)<size:continue
+            strength=cv.erode(delta,np.ones((size,size),np.uint8),
+                              borderType=cv.BORDER_CONSTANT,borderValue=0)
+            for _ in range(3):
+                _,peak,_,(u,v)=cv.minMaxLoc(strength)
+                if peak<floor:break
+                picked.append([x+u-1,y+v-1,3,3])
+                margin=max(4,min(w,h)//3)
+                strength[max(0,v-margin):v+margin+1,max(0,u-margin):u+margin+1]=0
+            if picked:break
+        require(picked,'原画与关层对照中没有可靠字芯，不能自动判断透明度')
+        boxes.extend(picked)
+    require(boxes,'没有可核验的字芯')
+    return boxes
+
+def _matte_measure(images,start,j,v,ids,cores=None):
+    outer=[];inner=[];measured=set()
+    for i,image in enumerate(images,start):
+        if i not in ids:continue
+        w=j['width'];require(image.shape[:2]==(j['height'],w*2),'透明度实测画面尺寸不符')
+        a=(image[:,w:].astype(np.float32)-image[:,:w].astype(np.float32)).mean(axis=2)
+        alpha=np.clip(1-a/255.,0,1)
+        probes=cores[i] if cores is not None else v.get('opaque',v['inside'])
+        require(probes and v['outside'],'缺少透明度字芯或外侧取样区')
+        outer.extend(float(np.quantile(crop(alpha,box),.99))for box in v['outside'])
+        inner.extend(float(np.median(crop(alpha,box)))for box in probes)
+        measured.add(i)
+    require(measured==set(ids),'黑白底实渲缺少取样帧')
+    require(outer and inner and max(outer)<=v.get('alpha_out',.04)and min(inner)>=v.get('alpha_in',.92),'名牌外侧残留背景或内部意外透底')
+    result=dict(outside_max_p99=round(max(outer),4),inside_min_median=round(min(inner),4),frames=len(measured),method='black-white-mattes')
+    if cores is not None:
+        result.update(core_source='pre-matte-layer-difference',opaque_by_frame={str(i):cores[i] for i in ids})
+    return result
+
+def matte_proof(root,j,doc,src,temp,r,ids,cores=None):
     """Estimate opacity from the difference between the same badge on black and white."""
     v=r['visual']
     require(r['comp']==doc['master']and j['width']<=15000 and len(ids)>0,'双底透明度检测需使用主合成上的名牌图层')
@@ -80,16 +125,7 @@ def matte_proof(root,j,doc,src,temp,r,ids):
     require(invoke([host()/'AfterFX.com','-m','-r',script],root)==0 and proof.is_file()and b'AE_ALPHA_READY'in proof.read_bytes(),'透明底核验工程未通过')
     start,end=min(ids),max(ids)+1
     clip=render(root,proof,temp/'alpha.mp4',j,start,end,'AE_ALPHA_PROOF')
-    outer=[];inner=[]
-    for i,image in enumerate(frames(clip),start):
-        if i not in ids:continue
-        w=j['width'];require(image.shape[:2]==(j['height'],w*2),'透明度实测画面尺寸不符')
-        a=(image[:,w:].astype(np.float32)-image[:,:w].astype(np.float32)).mean(axis=2)
-        alpha=np.clip(1-a/255.,0,1)
-        outer.extend(float(np.quantile(crop(alpha,box),.99))for box in v['outside'])
-        inner.extend(float(np.median(crop(alpha,box)))for box in v.get('opaque',v['inside']))
-    require(outer and inner and max(outer)<=v.get('alpha_out',.04)and min(inner)>=v.get('alpha_in',.92),'名牌外侧残留背景或内部意外透底')
-    return dict(outside_max_p99=round(max(outer),4),inside_min_median=round(min(inner),4),frames=len(set(ids)),method='black-white-mattes')
+    return _matte_measure(frames(clip),start,j,v,ids,cores)
 
 def stabilize(seq,params):
     """Stabilize a rigid body against its first pose before extracting wheel and belt measurements."""
@@ -239,7 +275,11 @@ def pixel_check(root,j,doc,src,clip,temp):
                     outside=[region_diff(seen[f],baseline[i,f],box)for box in v['outside']for f in ids]
                     require(outside and max(outside)<=v.get('max_outside',5),'保护区域与隐藏图层后的底图不一致')
                     rec['max_outside']=round(max(outside),3)
-                    if k=='badge' and v.get('alpha'):rec['alpha']=matte_proof(root,j,doc,src,temp/f'matte{i}',r,ids)
+                    if k=='badge' and v.get('alpha'):
+                        cores=None
+                        if v.get('auto_opaque') and 'opaque' not in v:
+                            cores={f:opaque_cores(seen[f],baseline[i,f],v['inside']) for f in ids}
+                        rec['alpha']=matte_proof(root,j,doc,src,temp/f'matte{i}',r,ids,cores)
             if k=='drive':rec['motion']=drive_visual((seen[f]for f in ids),v)
             if k=='skills':
                 scores=[]

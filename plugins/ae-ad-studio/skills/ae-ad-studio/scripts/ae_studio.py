@@ -24,6 +24,16 @@ def parser():
             s.add_argument('--plan',required=True,help='时间轴 JSON 路径')
             s.add_argument('--media',help='素材目录，默认使用当前项目 media')
         return s
+    s=route('adopt','从可信 AEP 建立独立原生副本和只读索引，可在副本改字、交付',workspace=False)
+    for key in ('aep','media','ref','comp','out'):s.add_argument('--'+key,required=True)
+    s.add_argument('--edit-comp')
+    s.add_argument('--layer',type=int,help='AE 原生图层编号，从 1 开始')
+    s.add_argument('--text')
+    s.add_argument('--fit',action='store_true',help='按原文字范围缩小新字')
+    s.add_argument('--deliver',action='store_true',help='用参考片的整轨原声，从独立解压目录渲染并出具对照')
+    s=route('updates','本机 GitHub 默认源的可选升级',workspace=False)
+    s.add_argument('action',choices=['enable','disable','check','status'])
+    s.add_argument('--agree',action='store_true')
     route('doctor','检查本机 Python、FFmpeg、AE 环境',workspace=False)
     s=route('creative','通过本机 MCP 设计多版开头、整理分镜与检查文案',workspace=False)
     s.add_argument('action',choices=['doctor','patterns','openings','storyboard','batch'])
@@ -144,7 +154,23 @@ def proof_frames(root,j,args):
 
 def execute(args):
     cmd=args.command
-    if cmd=='doctor':return doctor()
+    if cmd=='adopt':
+        from native_intake import intake
+        info=intake(args.aep,args.media,args.ref,args.comp,args.out,edit_comp=args.edit_comp,
+                    layer=args.layer,text=args.text,fit=args.fit)
+        if args.deliver:
+            from delivery import deliver_native
+            info['delivery']=deliver_native(absolute(args.out),absolute(args.ref),args.comp,info)
+        return info
+    if cmd=='updates':
+        from updates import manage
+        return manage(args.action,args.agree)
+    if cmd=='doctor':
+        result=doctor()
+        if sys.version_info>=(3,11):
+            from updates import manage
+            result['updates']=manage('check')
+        return result
     if cmd=='creative':
         from integrated_creative import dispatch
         return dispatch(args.action,args.input,args.output,args.project_info)
@@ -194,13 +220,21 @@ def execute(args):
         from timeline import normalize
         from rules import evaluate,repair
         doc=normalize(root,j,read(args.plan),v)
-        result={'before':evaluate(doc)}
+        from preflight import layout,measure
+        result={'before':evaluate(doc),'text_before':layout(doc,j)}
+        baseline=result['text_before']
         if cmd=='repair':
             require(len(safe_parts(args.out))==1 and args.out.lower().endswith('.json')and not args.out.lower().startswith('source-'),'写入 specs 内新的 JSON 文件名')
             doc,log=repair(doc)
             result['changes']=log
+            baseline=layout(doc,j,fix=True)
+        result['text']=baseline
+        result['automatic_regions']=measure(doc)
         metrics,media=validate_sources(root,j,doc,absolute(args.media or root/'media'))
         result.update(structure=metrics,files=len(media),checks=evaluate(doc))
+        if not baseline['ok']:result['checks']['failures'].append(['text',baseline['issues'][:8]])
+        if result['automatic_regions'].get('error'):
+            result['checks']['failures'].append(['regions',result['automatic_regions']['error']])
         if 'live'in doc.get('review',{})and not result['checks']['failures']:
             from live import compile_live
             result['live']=compile_live(doc)['summary']

@@ -227,7 +227,9 @@ def publish(where,ver,remaining=None,previous=None,allowed=(),changes=(),full_sc
     unchanged(d,existing)
     require(read(d/'state.json')['stage']=='built','版本已经交付或已锁定')
     require(not any((d/k).exists()for k in ('Preview','AE工程.zip','checks.json','seal.json')),'已有交付文件，禁止覆盖')
-    qa={'version':ver,'structural':evaluate(doc)}
+    from preflight import layout
+    qa={'version':ver,'structural':evaluate(doc),'text_layout':layout(doc,j)}
+    require(qa['text_layout']['ok'],'文字布局需重新预检')
     if 'sprites'in doc.get('review',{}):
         from actors import source_receipt
         source_receipt(root,j,doc,read(d/'inputs.json'))
@@ -279,6 +281,8 @@ def publish(where,ver,remaining=None,previous=None,allowed=(),changes=(),full_sc
         viewer(j,pv,doc,prev,qa)
         from casebook import guidance
         qa['codex_review']=guidance(qa['measured']['screen'],qa['picture'],qa['compare'],qa['measured']['sound'])
+        if qa['text_layout']['requires_review']:
+            qa['codex_review'].update(required=True,action='recheck',text_warnings=qa['text_layout']['warnings'])
         qa['manual_review_required']=qa['codex_review']['required']
         qa['note']='项目结构、画面证据、主观美术分开确认。不能把检查结果换算成还原率。'
         if len(RENDER_RETRIES)>retry_start:qa['render_retries']=RENDER_RETRIES[retry_start:]
@@ -300,3 +304,56 @@ def seal_version(root,j,ver):
     files=inventory(d,('seal.json',))
     dump(d/'seal.json',{'id':j['id'],'version':ver,'files':files,'key':fingerprint(files)},new=True)
 
+
+def deliver_native(folder,ref,comp,info):
+    """Round-trip a freshly adopted project, keeping its native graph intact."""
+    from analysis import analyze
+    expected=folder/'AE/Master.aep'
+    require(expected.resolve()==expected and expected.is_file() and info['source_unchanged'],'来源未核验')
+    idx=read(contained(folder,'native-index.json'))
+    require(sha(expected)==idx['aep_sha256'] and sha(ref)==idx['reference']['sha256'],'副本或参考片有变化')
+    root=folder/'Review'
+    analyze(root,ref,comp)
+    _,j=project(root,True)
+    target=idx['target']
+    require(target['name']==comp and (target['frames'],target['width'],target['height'])==
+            (j['frames'],j['width'],j['height']) and abs(target['fps']-j['fps'])<.001,
+            '参考片画幅、帧率或时长和目标合成不匹配，未渲染')
+    preview=folder/'Preview'
+    preview.mkdir()
+    archive=folder/'AE验证中.partial'
+    payload={p.relative_to(folder).as_posix():sha(p) for p in check_tree(folder/'AE')}
+    require(payload=={'AE/Master.aep':idx['aep_sha256'],**{'AE/Media/'+n:h for n,h in idx['media_sha256'].items()}},'工程副本清单发生变化')
+    # The delivered archive contains neither the inspection report nor local logs.
+    with zipfile.ZipFile(archive,'x',zipfile.ZIP_DEFLATED) as bundle:
+        for n in sorted(payload):
+            bundle.write(contained(folder,n),n)
+    with scratch(root,'relocate') as tmp:
+        with zipfile.ZipFile(archive) as bundle:
+            require(bundle.namelist()==sorted(payload) and bundle.testzip() is None,'解压清单有差异')
+            for n,digest in payload.items():
+                path=contained(tmp,n)
+                path.parent.mkdir(exist_ok=True,parents=True)
+                with bundle.open(n) as a,path.open('xb') as b:shutil.copyfileobj(a,b)
+                require(sha(path)==digest,'解压内容有变化')
+        aep=tmp/'AE/Master.aep'
+        report=probe_aep(root,aep)
+        require(not report['missing'] and not report['outside'],'移机后素材缺失或引用了包外文件')
+        raw=render(root,aep,tmp/'native.mp4',j,comp=comp)
+        require(all(sha(contained(tmp,n))==digest==sha(contained(folder,n)) for n,digest in payload.items()),'实渲期间工程或素材发生变化')
+        clean=preview/'成片.mp4'
+        pair=preview/'左右对照.mp4'
+        sound=compose_audio(j,root,raw,clean)
+        check_stream(clean,j)
+        source=reference(root,j)
+        combine(j,source,clean,pair)
+        verify=compare(j,source,clean,pair)
+        require(sha(ref)==j['reference_sha256'],'参考片发生变化')
+    doc=dict(ver='AEP',master='native',comps=[dict(id='native',marks=[])])
+    viewer(j,preview,doc,None,dict(compare=verify))
+    flags=[k for k in ('inspect_dark','inspect_bright','repeated_frames') if verify[k]]
+    record=dict(package_sha256=sha(archive),movie_sha256=sha(clean),files=len(payload),audio=sound,
+                reopened=report,comparison=verify,review_flags=flags,scope='素材与时钟、左右画面同步、异常帧。外部工程的视觉意图和特效需要另行确认。')
+    archive.rename(folder/'AE工程.zip')
+    dump(folder/'delivery.json',record,new=True)
+    return record

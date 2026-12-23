@@ -18,7 +18,7 @@ import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-POLICY_VERSION = 1
+POLICY_VERSION = 2
 PLUGIN = "plugins/ae-ad-studio/"
 CATALOG = ".agents/plugins/marketplace.json"
 ICON = PLUGIN + "assets/keyframe.png"
@@ -51,6 +51,12 @@ skills/ae-ad-studio/references/recheck.md
 skills/ae-ad-studio/references/timeline.md
 skills/ae-ad-studio/references/workflow.md
 skills/ae-ad-studio/scripts/actors.py
+skills/ae-ad-studio/scripts/auto_visual.py
+skills/ae-ad-studio/scripts/native_intake.py
+skills/ae-ad-studio/scripts/preflight.py
+skills/ae-ad-studio/scripts/templates/native_intake.jsx
+skills/ae-ad-studio/scripts/text_guard.py
+skills/ae-ad-studio/scripts/updates.py
 skills/ae-ad-studio/scripts/adjust.py
 skills/ae-ad-studio/scripts/ae_host.py
 skills/ae-ad-studio/scripts/ae_studio.py
@@ -133,6 +139,10 @@ docs/maintenance.md
 docs/privacy.md
 tests/test_feedback_report.py
 tests/test_plugin.py
+tests/test_auto_visual.py
+tests/test_native_intake.py
+tests/test_text_guard.py
+tests/test_updates.py
 tests/test_public_guard.py
 tests/test_signal_client.py
 tests/test_signal_report.py
