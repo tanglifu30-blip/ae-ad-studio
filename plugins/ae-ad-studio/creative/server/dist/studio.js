@@ -21966,18 +21966,41 @@ function checklistFor(patterns) {
 var CHARS_PER_SECOND = 4.5;
 var countChars = (s) => s.replace(/[（(][^）)]*[）)]/g, "").replace(/[\s，。！？、；：“”‘’"'…—\-|·,.!?;:]/g, "").length;
 function parseTime(cell) {
-  const m = cell.match(/(\d+(?:\.\d+)?)\s*[-~–—至到]\s*(\d+(?:\.\d+)?)\s*s?/i);
-  return m ? [Number(m[1]), Number(m[2])] : null;
+  const m = cell.match(/^(\d+(?:\.\d+)?)(?:\s*[s秒])?\s*[-~–—至到]\s*(\d+(?:\.\d+)?)(?:\s*[s秒])?$/i);
+  if (!m) return null;
+  const start = Number(m[1]), end = Number(m[2]);
+  return Number.isFinite(start) && Number.isFinite(end) ? [start, end] : null;
 }
-function parseStoryboard(text2) {
+function tableCells(line) {
+  const cells = [];
+  let cell = "", escaped = false;
+  for (const ch of line.slice(1)) {
+    if (ch === "|") {
+      if (escaped) cell = cell.slice(0, -1) + "|";
+      else {
+        cells.push(cell.trim());
+        cell = "";
+      }
+    } else {
+      cell += ch;
+    }
+    escaped = ch === "\\" && !escaped;
+  }
+  if (cell) cells.push(cell.trim());
+  return cells;
+}
+function parseStoryboard(text2, issues = []) {
   const shots = [];
   for (const raw of text2.split(/\r?\n/)) {
     const line = raw.trim();
     if (!line.startsWith("|")) continue;
-    const cells = line.replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+    const cells = tableCells(line);
     if (cells.length < 5 || !/^\d+$/.test(cells[0] ?? "")) continue;
     const t = parseTime(cells[1] ?? "");
-    if (!t) continue;
+    if (!t) {
+      issues.push(`第 ${cells[0]} 镜时间格式无效，已跳过。请用非负秒数，例如 1s-3s`);
+      continue;
+    }
     const voiceover = (cells[3] ?? "").replace(/^[—\-–]+$/, "");
     const chars = countChars(voiceover);
     shots.push({
@@ -21994,10 +22017,10 @@ function parseStoryboard(text2) {
   return shots;
 }
 function buildStoryboard(text2, targetSeconds) {
-  const shots = parseStoryboard(text2);
   const issues = [];
+  const shots = parseStoryboard(text2, issues);
   if (!shots.length) {
-    return { shots, total_seconds: 0, voiceover_chars: 0, issues: ["没有解析到镜头。请用表格格式：| 镜号 | 时间 | 画面 | 口播/台词 | 字幕 |，时间写成 0-3s"] };
+    return { shots, total_seconds: 0, voiceover_chars: 0, issues: [...issues, "没有解析到镜头。请用表格格式：| 镜号 | 时间 | 画面 | 口播/台词 | 字幕 |，时间写成 0-3s"] };
   }
   shots.forEach((s, i) => {
     const prev = shots[i - 1];
@@ -22094,7 +22117,7 @@ var answer = (data) => ({ content: [{ type: "text", text: JSON.stringify(data) }
 var ro = { readOnlyHint: true, openWorldHint: false, destructiveHint: false, idempotentHint: true };
 var text = string2().trim().min(1).max(24e3);
 function make() {
-  const m = new McpServer({ name: "ae-creative", version: "0.7.2" }, { instructions: "按已验证的素材选择创意。只提供创意、初筛和分镜数据，AE 在本机执行。不会保存脚本或上传反馈。" });
+  const m = new McpServer({ name: "ae-creative", version: "0.7.3" }, { instructions: "按已验证的素材选择创意。只提供创意、初筛和分镜数据，AE 在本机执行。不会保存脚本或上传反馈。" });
   m.registerTool(
     "get_creative_patterns",
     {

@@ -19,19 +19,44 @@ export const CHARS_PER_SECOND = 4.5;
 const countChars = (s: string) => s.replace(/[（(][^）)]*[）)]/g, "").replace(/[\s，。！？、；：“”‘’"'…—\-|·,.!?;:]/g, "").length;
 
 function parseTime(cell: string): [number, number] | null {
-  const m = cell.match(/(\d+(?:\.\d+)?)\s*[-~–—至到]\s*(\d+(?:\.\d+)?)\s*s?/i);
-  return m ? [Number(m[1]), Number(m[2])] : null;
+  const m = cell.match(/^(\d+(?:\.\d+)?)(?:\s*[s秒])?\s*[-~–—至到]\s*(\d+(?:\.\d+)?)(?:\s*[s秒])?$/i);
+  if (!m) return null;
+  const start = Number(m[1]), end = Number(m[2]);
+  return Number.isFinite(start) && Number.isFinite(end) ? [start, end] : null;
 }
 
-export function parseStoryboard(text: string): Shot[] {
+// Only an odd run of backslashes escapes a pipe. Keep all other backslashes.
+function tableCells(line: string): string[] {
+  const cells: string[] = [];
+  let cell = "", escaped = false;
+  for (const ch of line.slice(1)) {
+    if (ch === "|") {
+      if (escaped) cell = cell.slice(0, -1) + "|";
+      else {
+        cells.push(cell.trim());
+        cell = "";
+      }
+    } else {
+      cell += ch;
+    }
+    escaped = ch === "\\" && !escaped;
+  }
+  if (cell) cells.push(cell.trim());
+  return cells;
+}
+
+export function parseStoryboard(text: string, issues: string[] = []): Shot[] {
   const shots: Shot[] = [];
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim();
     if (!line.startsWith("|")) continue;
-    const cells = line.replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+    const cells = tableCells(line);
     if (cells.length < 5 || !/^\d+$/.test(cells[0] ?? "")) continue;   // 跳过表头和分隔行
     const t = parseTime(cells[1] ?? "");
-    if (!t) continue;
+    if (!t) {
+      issues.push(`第 ${cells[0]} 镜时间格式无效，已跳过。请用非负秒数，例如 1s-3s`);
+      continue;
+    }
     const voiceover = (cells[3] ?? "").replace(/^[—\-–]+$/, "");
     const chars = countChars(voiceover);
     shots.push({
@@ -44,10 +69,10 @@ export function parseStoryboard(text: string): Shot[] {
 }
 
 export function buildStoryboard(text: string, targetSeconds?: number): StoryboardResult {
-  const shots = parseStoryboard(text);
   const issues: string[] = [];
+  const shots = parseStoryboard(text, issues);
   if (!shots.length) {
-    return { shots, total_seconds: 0, voiceover_chars: 0, issues: ["没有解析到镜头。请用表格格式：| 镜号 | 时间 | 画面 | 口播/台词 | 字幕 |，时间写成 0-3s"] };
+    return { shots, total_seconds: 0, voiceover_chars: 0, issues: [...issues, "没有解析到镜头。请用表格格式：| 镜号 | 时间 | 画面 | 口播/台词 | 字幕 |，时间写成 0-3s"] };
   }
   shots.forEach((s, i) => {
     const prev = shots[i - 1];

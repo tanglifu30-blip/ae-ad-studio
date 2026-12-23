@@ -86,6 +86,49 @@ class PluginTests(unittest.TestCase):
         hits = {(f["rule_id"], f["line"]) for f in result["copy"]["findings"]}
         self.assertEqual(hits, {("absolute-top", 1), ("free-gift", 2)})
 
+    def test_storyboard_time_cells(self):
+        valid = [("0-1s", "1s-3s", 3), ("0s-1s", "1s-3s", 3),
+                 ("0.0s-1.0s", "1.0s-3.5s", 3.5), ("0-1s", "1秒至3秒", 3),
+                 ("0 - 1", "1 S 到 3 秒", 3)]
+        valid.extend(("0-1s", f"1{sep}3s", 3) for sep in "-~–—至到")
+        invalid = ["1-3ms", "-1-3s", "1-3.5ms", "1-3s-4s"]
+        cases = valid + [("0-1s", t, None) for t in invalid]
+        boards = self.cli("batch", [
+            {"script_text": f"|1|{first}|纸船|起航|出发|\n|2|{second}|游戏实机|到岸|抵达|"}
+            for first, second, _ in cases
+        ])["boards"]
+        self.assertEqual(len(boards), len(cases))
+        for (first, second, end), board in zip(cases, boards):
+            with self.subTest(first=first, second=second):
+                times = [(s["no"], s["start"], s["end"]) for s in board["shots"]]
+                if end is None:
+                    self.assertEqual(times, [(1, 0, 1)])
+                    self.assertEqual(board["total_seconds"], 1)
+                    self.assertTrue(any("第 2 镜" in msg and "时间" in msg for msg in board["issues"]))
+                else:
+                    self.assertEqual(times, [(1, 0, 1), (2, 1, end)])
+                    self.assertEqual(board["total_seconds"], end)
+                    self.assertEqual(board["issues"], [])
+
+    def test_storyboard_escaped_pipes(self):
+        cases = [
+            (r"游戏 A \| B|到岸|抵达|", ("游戏 A | B", "到岸", "抵达")),
+            (r"游戏|到岸|左 \| 右|", ("游戏", "到岸", "左 | 右")),
+            (r"游戏|左\|右|尾\|", ("游戏", "左|右", "尾|")),
+            (r"游戏\图\\|上岸|甲\|乙\|丙|", (r"游戏\图\\", "上岸", "甲|乙|丙")),
+        ]
+        boards = self.cli("batch", [
+            {"script_text": f"|1|0-1s|纸船|起航|出发|\n|2|1-3s|{row}"} for row, _ in cases
+        ])["boards"]
+        self.assertEqual(len(boards), len(cases))
+        for (row, expected), board in zip(cases, boards):
+            with self.subTest(row=row):
+                self.assertEqual(len(board["shots"]), 2)
+                shot = board["shots"][1]
+                self.assertEqual((shot["visual"], shot["voiceover"], shot["caption"]), expected)
+                self.assertEqual(board["total_seconds"], 3)
+                self.assertEqual(board["issues"], [])
+
     def test_voiceover_duration_at_decimal_boundaries(self):
         # Nine characters take 2s. Exactly 1.5s plus the existing 0.5s allowance fits.
         cases = [("2", "3.5", False), ("3.1", "4.6", False),
