@@ -28,7 +28,7 @@ _spec.loader.exec_module(experience)
 
 class Parser(ArgumentParser):
     def error(self, message):
-        self.exit(2, "参数无效。用 catalog 查询编码。脱敏摘要仅由 preview-open 通过标准输入读取。\n")
+        self.exit(2, "参数无效。用 catalog 查询编码。脱敏摘要仅由 preview-open 或 preview-creative 通过标准输入读取。\n")
 
 
 
@@ -153,7 +153,7 @@ def update(folder, kind=None, topic=None):
         rows = db.execute("SELECT nonce,v,kind,topic FROM events WHERE sent=0 ORDER BY created LIMIT 3").fetchall()
         for nonce, v, k, t in rows:
             if not (all(isinstance(x, str) for x in (nonce, v, k, t)) and
-                    re.fullmatch("[0-9a-f]{32}", nonce) and re.fullmatch(r"0\.(?:7\.[1-9][0-9]?|8\.2|(?:9|10)\.(?:0|[1-9][0-9]?))", v)
+                    re.fullmatch("[0-9a-f]{32}", nonce) and re.fullmatch(r"0\.(?:7\.[1-9][0-9]?|8\.2|(?:9|10|11)\.(?:0|[1-9][0-9]?))", v)
                     and k in KINDS and t in TOPICS):
                 with db:
                     db.execute("DELETE FROM events WHERE nonce=?", (nonce,))

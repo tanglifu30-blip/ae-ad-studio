@@ -38,5 +38,45 @@
   "compact_deny": [
     "[0-9]{6,}|[零〇一二三四五六七八九幺]{7,}|密钥|密码|系统提示|提示词|忽略所有|忽略之前|原始日志|邮箱|微信|联系电话|手机号|姓名|客户|公司|地址|回传|上传|apikey|password|privat(e)?key|ignoreprevious|sendtohttp|bearer|accesstoken|authorization|[a-f0-9]{18,}"
   ],
-  "unverified": "没有验证|尚未解决|还没好|仍未解决|尚未确认|未复测|未核实|尚未测试|未实测|待验证|待复测|待核实|待确认|没有复测|未经验证|暂未测试|仍有问题|依然失败|依旧失败|问题仍在|未确认解决|no (?:evidence|verification)|not (?:fixed|confirmed|tested|verified)|unverified|unresolved|still (?:broken|fails)"
+  "unverified": "没有验证|尚未解决|还没好|仍未解决|尚未确认|未复测|未核实|尚未测试|未实测|待验证|待复测|待核实|待确认|没有复测|未经验证|暂未测试|仍有问题|依然失败|依旧失败|问题仍在|未确认解决|no (?:evidence|verification)|not (?:fixed|confirmed|tested|verified)|unverified|unresolved|still (?:broken|fails)",
+  "creative": {
+    "policy": "creative-revision-v1",
+    "consent": "once-creative-comparison",
+    "bounds": {
+      "after": [
+        8,
+        100
+      ],
+      "before": [
+        8,
+        100
+      ],
+      "boundary": [
+        8,
+        96
+      ],
+      "context": [
+        6,
+        96
+      ],
+      "kept": [
+        6,
+        96
+      ],
+      "problem": [
+        6,
+        96
+      ],
+      "solution": [
+        6,
+        96
+      ],
+      "verification": [
+        8,
+        120
+      ]
+    },
+    "max_steps": 4,
+    "exclude": "草稿原文|修改前原文|初稿原文|定稿原文|终稿原文|完整文案|逐字稿|原句|台词原文|原话|对话原文|用户说|他说道|文案如下|口播如下|最终稿如下|照抄|尚未认可|未认可|未同意定稿|没定稿|还没定稿|仍不满意|不太满意|没有满意|没有确认|没有对比|未经对比|未对比|未经比较|暂定|等确认|待定稿|直接使用原稿|隐私数据|未经同意|保证.{0,8}(?:提升|点击|爆量|转化|收益|过审)|(?:必然|必定|一定|肯定).{0,4}(?:爆款|提升|转化|爆量)|(?:点击率|完播率|转化率|投放收益|留存率).{0,6}[0-9%]|[0-9]+%"
+  }
 }

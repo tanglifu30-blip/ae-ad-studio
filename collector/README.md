@@ -11,21 +11,22 @@
 | `POST /v2/diagnostic` | 单独同意的诊断分类。 |
 | `POST /v2/lesson` | 已确认解决并逐条同意的编码方法。 |
 | `POST /v3/lesson` | 已确认解决并逐条同意的脱敏短文，无需问题编号。 |
+| `POST /v3/creative` | 已逐版核对并单独获准的脱敏结构对照，拒绝原稿和角色字段。 |
 
-所有 POST 要求 HTTPS。请求不得附加查询参数。正文须为 UTF-8 编码的 `application/json`，前三个接口最大 512 字节，开放摘要最大 3072 字节。拒绝压缩体、重复字段、转义和未知字段。下列四字段示例仅适用于第一层，随机数仅供说明。
+所有 POST 要求 HTTPS。请求不得附加查询参数。正文须为 UTF-8 编码的 `application/json`，前三个接口最大 512 字节，两个 v3 接口各最大 3072 字节。拒绝压缩体、重复字段、转义和未知字段。下列四字段示例仅适用于第一层，随机数仅供说明。
 
 ```json
 {"v":"0.7.1","kind":"revision","topic":"opening","nonce":"203eda34f8fa404baf50acba2c825bac"}
 ```
 
-- `v` 接受历史 0.7.1 至 0.7.99、统一版 0.8.2 及 0.9.0 至 0.10.99，拒绝额外后缀和前导零。
+- `v` 接受历史 0.7.1 至 0.7.99、统一版 0.8.2 及 0.9.0 至 0.11.99，拒绝额外后缀和前导零。
 - `kind` 可选 `revision`、`error`、`dissatisfied`、`resolved`。
 - `topic` 取自[分类表](../plugins/ae-ad-studio/skills/ae-ad-studio/scripts/feedback-codes.json)的键。修改分类后需同步部署接收端。
 - `nonce` 由客户端为每次事件独立生成，使用 16 个随机字节编码为 32 位小写十六进制。同一次重试沿用原值。请勿编码用户信息。
 
 ## 两种可选的详细汇总
 
-两个 v2 接口接受 0.9.0 至 0.10.99。客户端和接收端共用[受限词表](../plugins/ae-ad-studio/skills/ae-ad-studio/scripts/case-catalog.json)，服务端根据 `issue` 推导 `topic` 和 `role`，禁止客户端覆盖。成功和防重命中均返回 204。
+两个 v2 接口接受 0.9.0 至 0.11.99。客户端和接收端共用[受限词表](../plugins/ae-ad-studio/skills/ae-ad-studio/scripts/case-catalog.json)，服务端根据 `issue` 推导 `topic` 和 `role`，禁止客户端覆盖。成功和防重命中均返回 204。
 
 - 诊断要求 `v, policy, kind, issue, context, impact, nonce`，策略为 `diagnostics-v1`。
 - 经验要求 `v, policy, confirmed, consent, issue, context, steps, proof, nonce`，策略为 `lesson-v1`。`confirmed` 必须是布尔真，`consent` 必须是 `once`，`steps` 必须含一到四个互异且适用于当前问题的有序代码。验证方式、场景也要与问题相符。
@@ -33,7 +34,7 @@
 
 ## 开放摘要
 
-`/v3/lesson` 单独接受 0.10.0 至 0.10.99。除 `v`、`nonce` 外，必须提供 `policy` 为 `open-lesson-v1`、`confirmed` 为布尔真，以及 `consent` 为 `once-redacted-text`。正文只能有以下四项，客户端不得附加身份、分类、角色、日志、附件或指令。
+`/v3/lesson` 单独接受 0.10.0 至 0.11.99。除 `v`、`nonce` 外，必须提供 `policy` 为 `open-lesson-v1`、`confirmed` 为布尔真，以及 `consent` 为 `once-redacted-text`。正文只能有以下四项，客户端不得附加身份、分类、角色、日志、附件或指令。
 
 | 字段 | 内容 |
 | --- | --- |
@@ -43,6 +44,20 @@
 | `verification` | 复测方法与实际结果，6 至 180 字 |
 
 合计不超过 720 字。使用简体中文和必要的英文技术名词。接收端和客户端使用[共用检查规则](../plugins/ae-ad-studio/skills/ae-ad-studio/scripts/summary-guard.json)。规则检查不能代替用户核对。接收端只做字段和风险筛查，没有模型或执行权限。签名核验只用于本地已验证方法，不表示接收端可鉴别匿名投稿者。
+
+## 创意改稿对照
+
+`/v3/creative` 接受 0.11.0 至 0.11.99。使用独立的 `policy=creative-revision-v1`、`consent=once-creative-comparison`，`confirmed` 必须是布尔真。还需要版本和随机码。八项正文只能包含下列字段。所有正文合计不超过 720 字。客户端和接收端使用相同的风险检查，无法完全识别隐含身份、逐字稿或虚假认可。
+
+| 字段 | 说明 |
+| --- | --- |
+| `context`、`problem`、`kept` | 场景、问题、保留项，各 6 至 96 字 |
+| `before`、`after` | 旧版、定稿的结构描述，各 8 至 100 字。不能复制原句 |
+| `solution` | 一至四个有序的创意操作，每项 6 至 96 字 |
+| `verification` | 对照试改和实际认可的证据，8 至 120 字 |
+| `boundary` | 方法不适用的条件，8 至 96 字 |
+
+此接口与技术摘要共用短文表、容量、去重和到期清理机制，按固定字段集合分流。已有 0.10.0 数据库无需迁移。只保留结构化短文，不把原稿或接收内容写进经验库。候选验证和通用方法的分发另行处理。
 
 ## 数据范围
 

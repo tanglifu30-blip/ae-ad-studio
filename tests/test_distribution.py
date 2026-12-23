@@ -67,8 +67,8 @@ class DistributionTests(unittest.TestCase):
     def test_signal_aggregation_matches_released_versions(self):
         with sqlite3.connect(':memory:') as db:
             db.execute("CREATE TABLE daily(day TEXT,v TEXT,kind TEXT,topic TEXT,n INTEGER)")
-            accepted={'0.7.5','0.8.2','0.9.0',VER}
-            for ver in accepted|{'0.8.1','0.8.02','0.8.2-test','0.7.0','0.10.00','0.10.0-preview','0.11.0'}:
+            accepted={'0.7.5','0.8.2','0.9.0','0.10.0',VER}
+            for ver in accepted|{'0.8.1','0.8.02','0.8.2-test','0.7.0','0.10.00','0.10.0-preview','0.11.00','0.12.0'}:
                 db.execute("INSERT INTO daily VALUES(date('now'),?,'error','timing',1)",(ver,))
             data=[dict(zip(('day','v','kind','topic','n'),r)) for r in db.execute(report.SQL)]
             self.assertEqual({item['v'] for item in data},accepted)
@@ -77,5 +77,8 @@ class DistributionTests(unittest.TestCase):
 
     def test_six_tool_release_is_exact(self):
         self.assertEqual(len(guard.RUNTIME),len([p for p in PLUGIN.rglob('*') if p.is_file() and '__pycache__' not in p.parts]))
-        self.assertEqual(len(list((PLUGIN/'skills/video-creative/references').glob('*.md'))),9)
+        methods = {p.name for p in (PLUGIN/'skills/video-creative/references').glob('*.md')}
+        self.assertEqual(methods, {'anti-slop-human-voice.md','divergence-algorithms.md',
+            'false-hook.md','learning.md','platform-douyin-toutiao.md','platform-guangdiantong-ads.md',
+            'platform-xiaohongshu.md','revision-comparison.md','tools.md','voice-direction.md','writing.md'})
         self.assertIn('adopt',(PLUGIN/'skills/ae-ad-studio/scripts/ae_studio.py').read_text('utf8'))

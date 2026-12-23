@@ -23,12 +23,13 @@ ROLES = tuple(sorted({row["role"] for row in ISSUES.values()}))
 POLICY = "diagnostics-v1"
 SHARE = "lesson-v1"
 LIFETIME = 3600
-VERSION = r"0\.(?:9|10)\.(?:0|[1-9][0-9]?)"
+VERSION = r"0\.(?:9|10|11)\.(?:0|[1-9][0-9]?)"
 CASE_FIELDS = {"issue", "context", "steps", "proof"}
 FIELDS = CASE_FIELDS | {"v", "nonce", "policy", "confirmed", "consent"}
 DIAG_FIELDS = {"v", "nonce", "policy", "kind", "issue", "context", "impact"}
 ACTIONS = ("catalog", "lessons", "enable-diagnostics", "disable-diagnostics", "diagnose",
-           "allow-previews", "stop-previews", "preview", "preview-open", "show", "discard", "share", "share-open")
+           "allow-previews", "stop-previews", "preview", "preview-open", "preview-creative",
+           "show", "discard", "share", "share-open", "share-creative")
 
 
 def need(valid):
@@ -90,8 +91,8 @@ def redirected(path):
     return path.is_symlink() or getattr(path, "is_junction", lambda: False)()
 
 
-def lessons(folder, role, topic=None):
-    need(role in ROLES)
+def lessons(folder, role, topic=None, offset=0):
+    need(role in ROLES and type(offset) is int and 0 <= offset <= 2000)
     # Coded cases and signed, locally verified descriptions are read from separate stores.
     builtin = HERE.parents[1] / role / "references/verified-cases.json"
     local = folder / "verified" / (role + ".json")
@@ -125,9 +126,21 @@ def lessons(folder, role, topic=None):
                      for m in reversed(checked)]
         except (ValueError, OSError, RecursionError):
             ignored = True
-    # Keep examples available on both paths, even when the other one has 20+ records.
-    results = result[:10] + extra[:10] + result[10:] + extra[10:]
-    return dict(role=role, total=len(results), entries=results[:20], ignored_invalid_local=ignored)
+    writing = []
+    if role == novel.CREATIVE_ROLE and not topic:
+        try:
+            checked = novel.verified_methods(folder, role, ROLES, redirected, creative=True)
+            writing = [dict(role=role, topic=None, source="verified-creative", context=m["context"],
+                            problem=m["problem"], solution=m["solution"], boundary=m["boundary"],
+                            check=m["verification"], evidence="synthetic_blind_comparison")
+                       for m in reversed(checked)]
+        except (ValueError, OSError, RecursionError):
+            ignored = True
+    # Keep each path visible and the whole library reachable.
+    results = result[:6] + writing[:8] + extra[:6] + writing[8:] + result[6:] + extra[6:]
+    return dict(role=role, total=len(results), entries=results[offset:offset + 20],
+                next_offset=offset + 20 if offset + 20 < len(results) else None,
+                ignored_invalid_local=ignored)
 
 
 @contextmanager
@@ -201,8 +214,8 @@ def preview(body, url, created):
 
 
 def post(url, body, redirect_handler):
-    if url.endswith(novel.ROUTE):
-        novel.validate_wire(body)
+    if url.endswith((novel.ROUTE, novel.REVISION_ROUTE)):
+        novel.validate_wire(body, creative=url.endswith(novel.REVISION_ROUTE))
         data = canonical(body).encode("utf8")
     else:
         need(url.endswith(("/v2/lesson", "/v2/diagnostic")))
@@ -226,6 +239,7 @@ def options(sub, topics):
         if name in ("catalog", "lessons"):
             if name == "lessons":
                 p.add_argument("role", choices=ROLES)
+                p.add_argument("--offset", type=int, default=0)
             p.add_argument("--topic", choices=tuple(topics))
         elif name == "diagnose":
             p.add_argument("kind", choices=("revision", "error", "dissatisfied", "resolved"))
@@ -238,11 +252,13 @@ def options(sub, topics):
             p.add_argument("--steps", choices=tuple(LIB["steps"]), nargs="+", required=True)
             p.add_argument("--proof", choices=tuple(LIB["proofs"]), required=True)
             p.add_argument("--confirmed", action="store_true", required=True)
-        elif name == "preview-open":
+        elif name in ("preview-open", "preview-creative"):
             p.add_argument("--confirmed", action="store_true", required=True)
-        elif name in ("show", "discard", "share", "share-open"):
+            if name == "preview-creative":
+                p.add_argument("--compared", action="store_true", required=True)
+        elif name in ("show", "discard", "share", "share-open", "share-creative"):
             p.add_argument("code")
-        if name in ("enable-diagnostics", "allow-previews", "share", "share-open"):
+        if name in ("enable-diagnostics", "allow-previews", "share", "share-open", "share-creative"):
             p.add_argument("--agree", action="store_true", required=True)
 
 
@@ -251,8 +267,8 @@ def run(args, folder, base, version, legacy_off, redirect_handler):
     if cmd == "catalog":
         return catalog(args.topic)
     if cmd == "lessons":
-        return lessons(folder, args.role, args.topic)
-    if cmd in ("show", "share", "share-open", "discard"):
+        return lessons(folder, args.role, args.topic, args.offset)
+    if cmd in ("show", "share", "share-open", "share-creative", "discard"):
         need(re.fullmatch("[0-9a-f]{20}", args.code))
     if not base and cmd not in ("stop-previews", "disable-diagnostics", "discard"):
         return {"state": "disabled", "sent": False}
@@ -282,15 +298,19 @@ def run(args, folder, base, version, legacy_off, redirect_handler):
             return {"state": "sent" if ok else "unconfirmed", "sent": ok}
         if not ask:
             return {"state": "disabled", "sent": False}
-        if cmd in ("preview", "preview-open"):
-            # One slot across both formats. A rejected rewrite cannot revive an earlier approval.
+        if cmd in ("preview", "preview-open", "preview-creative"):
+            # One slot across all formats. A rejected rewrite cannot revive an earlier approval.
             db.execute("DELETE FROM preview")
-            if cmd == "preview-open":
+            if cmd != "preview":
                 try:
-                    draft = novel.read_summary()
-                    body = dict(draft, v=version, policy=novel.POLICY, confirmed=args.confirmed,
-                                consent=novel.RULES["consent"], nonce=secrets.token_hex(16))
-                    report = novel.proposal(body, base + novel.ROUTE, now, LIFETIME)
+                    creative = cmd == "preview-creative"
+                    need(not creative or args.compared is True)
+                    rules = novel.CREATIVE if creative else novel.RULES
+                    route = novel.REVISION_ROUTE if creative else novel.ROUTE
+                    draft = novel.read_summary(creative=creative)
+                    body = dict(draft, v=version, policy=rules["policy"], confirmed=args.confirmed,
+                                consent=rules["consent"], nonce=secrets.token_hex(16))
+                    report = novel.proposal(body, base + route, now, LIFETIME, creative=creative)
                 except (ValueError, OSError, RecursionError):
                     return dict(state="rewrite", sent=False, pending=False,
                                 message="请在当前对话中重新概括，去掉身份、原话、路径、代码和独有细节。仍有风险就放弃。")
@@ -315,9 +335,10 @@ def run(args, folder, base, version, legacy_off, redirect_handler):
             body = novel.loads(raw)
             need(type(body) is dict)
             is_open = body.get("policy") == novel.POLICY
-            if is_open:
-                url = base + novel.ROUTE
-                shown = novel.proposal(body, url, created, LIFETIME)
+            creative = body.get("policy") == novel.CREATIVE["policy"]
+            if is_open or creative:
+                url = base + (novel.REVISION_ROUTE if creative else novel.ROUTE)
+                shown = novel.proposal(body, url, created, LIFETIME, creative=creative)
             else:
                 need(len(raw) <= 512)
                 shown = preview(body, url, created)
@@ -328,7 +349,7 @@ def run(args, folder, base, version, legacy_off, redirect_handler):
             return {"state": "invalid", "sent": False}
         if cmd == "show":
             return shown
-        if cmd != ("share-open" if is_open else "share"):
+        if cmd != ("share-creative" if creative else "share-open" if is_open else "share"):
             return {"state": "format_mismatch", "sent": False}
         need(args.agree is True)
         # Consume *before* I/O. No replay after timeout, crash or concurrent click.

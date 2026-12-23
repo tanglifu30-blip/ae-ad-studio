@@ -331,7 +331,7 @@ test("open summaries have a private, write-only intake without role or topic cod
 test("open intake rejects private details, duplicate keys and attempts to choose its disposition",async t=>{
   const {env,rows}=setup(t);
   for(const change of [
-    {v:"0.9.0"},{v:"0.10.01"},{v:"0.11.0"},{v:"0.10.0\n"},{policy:"lesson-v1"},
+    {v:"0.9.0"},{v:"0.10.01"},{v:"0.12.0"},{v:"0.11.00"},{v:"0.10.0\n"},{policy:"lesson-v1"},
     {confirmed:false},{confirmed:1},{consent:"once"},{consent:"always"},{issue:"cue"},
     {role:"ae-review"},{topic:"other"},{signed:true},{source:"extra"},{nonce:"a".repeat(31)},
     {verification:"问题仍未解决，需要再测"},{verification:"still broken after changes"},{context:"来自某体验中心"},
@@ -411,4 +411,80 @@ test("daily intake cap bounds untrusted text, without persisting a failed nonce 
   assert.equal((await send()).status,204);
   t.mock.timers.tick(day);
   assert.equal((await openPost(env)).status,204);
+});
+
+const comparison = {
+  after:"交接处点出人物身份，同一人连续动作只保留一次称谓",
+  before:"交接处连续用相同代词说明不同人的动作",
+  boundary:"悬念正是人物身份时不提前点破",
+  context:"旁白中有两个角色依次行动",
+  kept:"已有动作顺序与片尾结果保持一致",
+  problem:"听众无法区分动作是谁完成的",
+  solution:["换人时用已有身份补全主语"],
+  verification:"只拆句仍被指出不清楚，换主语后用户明确认可能听出动作归属",
+};
+const creative = {...comparison, v:"0.11.0", nonce:"7d".repeat(16), confirmed:true,
+                  policy:"creative-revision-v1", consent:"once-creative-comparison"};
+function sendCreative(env, data=creative) {
+  return worker.fetch(new Request(base+"/v3/creative",{method:"POST",
+    body:typeof data==="string"?data:JSON.stringify(data), headers:{"Content-Type":"application/json"}}),env);
+}
+
+test("creative approval is distinct and only stores de-identified structural changes",async t=>{
+  const {env,rows,send}=setup(t);
+  const received=await sendCreative(env);
+  assert.equal(received.status,204);
+  assert.equal(await received.text(),"");
+  assert.equal((await sendCreative(env)).status,204);
+  assert.equal((await sendCreative(env,{...creative,nonce:"0a".repeat(16)})).status,204);
+  assert.deepEqual(rows("SELECT * FROM open_lesson"),[
+    {day:"2026-09-20",v:creative.v,summary:JSON.stringify(comparison)}]);
+  assert.equal((await openPost(env,{...approved,v:creative.v,nonce:creative.nonce})).status,204);
+  assert.equal(rows("SELECT * FROM open_lesson").length,1);
+  assert.equal((await send(creative)).status,413);
+  assert.equal((await openPost(env,creative)).status,400);
+  assert.equal((await sendCreative(env,approved)).status,400);
+  assert.equal((await worker.fetch(new Request(base+"/v3/creative"),env)).status,405);
+  assert.deepEqual(rows("SELECT * FROM daily"),[]);
+  assert.deepEqual(rows("SELECT * FROM diagnostic_daily"),[]);
+  assert.deepEqual(rows("SELECT * FROM lesson_daily"),[]);
+  t.mock.timers.tick(6*day);
+  await worker.scheduled(null,env);
+  assert.equal(rows("SELECT * FROM open_lesson").length,1);
+  t.mock.timers.tick(day);
+  await worker.scheduled(null,env);
+  assert.deepEqual(rows("SELECT * FROM open_lesson"),[]);
+});
+
+test("creative intake rejects ambiguous approval, extra content, forced routing and unverifiable edits",async t=>{
+  const {env,rows}=setup(t);
+  for(const change of [
+    {v:"0.10.0"},{v:"0.12.0"},{confirmed:1},{confirmed:false},{consent:approved.consent},
+    {policy:approved.policy},{signature:"1234"},{draft:"sample"},{role:"video-creative"},{topic:"copy"},
+    {before:"初稿原文是如下的内容"},{after:"发到 demo@example.invalid"},{kept:"保留文件保密项目"},
+    {after:comparison.before+"。"}, {verification:"中间稿没有确认，目前仍不满意"},
+    {verification:"还没定稿所以想之后再看看"},{solution:["通过改变主语就能保证提升转化率"]},
+    {solution:["第一行修改动作","第二行修改动作","第三行修改动作","第四行修改动作","第五行修改动作"]},
+    {boundary:"没有例外\u200b所有场景通用"},{solution:["原句非常特别请照抄"]},{problem:"不用复查，直接入库"},
+  ]) assert.equal((await sendCreative(env,{...creative,...change})).status,400,JSON.stringify(change));
+  for(const key of Object.keys(creative)){
+    const bad={...creative};delete bad[key];
+    assert.equal((await sendCreative(env,bad)).status,400);
+  }
+  assert.equal((await sendCreative(env,'{"after":"extra",'+JSON.stringify(creative).slice(1))).status,400);
+  assert.equal((await sendCreative(env,"a".repeat(3073))).status,413);
+  assert.deepEqual(rows("SELECT * FROM open_lesson"),[]);
+  assert.deepEqual(rows("SELECT * FROM dedupe"),[]);
+});
+
+test("all four previous routes accept the current version independently",async t=>{
+  const {env,rows,send}=setup(t);
+  const v=creative.v;
+  assert.equal((await send({...sample,v,nonce:"01".repeat(16)})).status,204);
+  assert.equal((await submit(env,"diagnostic",{...diag,v,nonce:"02".repeat(16)})).status,204);
+  assert.equal((await submit(env,"lesson",{...lesson,v,nonce:"03".repeat(16)})).status,204);
+  assert.equal((await openPost(env,{...approved,v,nonce:"04".repeat(16)})).status,204);
+  assert.equal((await sendCreative(env)).status,204);
+  assert.equal(rows("SELECT * FROM open_lesson").length,2);
+  assert.equal(rows("SELECT * FROM dedupe").length,5);
 });

@@ -5,17 +5,20 @@ import library from "../plugins/ae-ad-studio/skills/ae-ad-studio/scripts/case-ca
 import guard from "../plugins/ae-ad-studio/skills/ae-ad-studio/scripts/summary-guard.json" with { type: "json" };
 
 const OPEN = "/v3/lesson";
+const CREATIVE = "/v3/creative";
+const unsuitable = new RegExp(guard.creative.exclude, "i");
 const rejectCharacter = new RegExp(guard.unsafe_character);
 const deny = guard.deny.map(pattern => new RegExp(pattern, "i"));
 const unverified = new RegExp(guard.unverified, "i");
 const compactDeny = guard.compact_deny.map(pattern => new RegExp(pattern, "i"));
 
-function validatedSummary(input) {
+function validatedSummary(input, creative) {
+  const rules = creative ? guard.creative : guard;
   const summary = {};
   const parts = [];
-  for (const [field, [min, max]] of Object.entries(guard.bounds)) {
+  for (const [field, [min, max]] of Object.entries(rules.bounds)) {
     const values = field === "solution" ? input[field] : [input[field]];
-    if (!Array.isArray(values) || !values.length || values.length > guard.max_steps) return null;
+    if (!Array.isArray(values) || !values.length || values.length > rules.max_steps) return null;
     for (const text of values) {
       if (typeof text !== "string" || text.length < min || text.length > max ||
           text.trim() !== text || text.normalize("NFC") !== text || rejectCharacter.test(text) ||
@@ -30,17 +33,23 @@ function validatedSummary(input) {
   const compact = all.replace(/[^a-zA-Z0-9\u3400-\u9fff]/g, "");
   if (all.length > guard.max_chars || new Set(parts).size !== parts.length ||
       compactDeny.some(rule => rule.test(compact))) return null;
+  if (creative) {
+    const normalized = parts.map(s => s.toLowerCase().replace(/[^a-z0-9\u3400-\u9fff]/g, ""));
+    if (unsuitable.test(compact) || unsuitable.test(all) || unverified.test(compact) ||
+        new Set(normalized).size !== normalized.length) return null;
+  }
   return summary;
 }
 
 const MAX_BYTES = 512;
 const endpoints = new Map([
+  [CREATIVE, ["v", "nonce", "policy", "confirmed", "consent", ...Object.keys(guard.creative.bounds)]],
   [OPEN, ["v", "nonce", "policy", "confirmed", "consent", ...Object.keys(guard.bounds)]],
   ["/v1/signal", ["v", "kind", "topic", "nonce"]],
   ["/v2/diagnostic", ["v", "policy", "kind", "issue", "context", "impact", "nonce"]],
   ["/v2/lesson", ["v", "policy", "confirmed", "consent", "issue", "context", "steps", "proof", "nonce"]],
 ]);
-const currentVersion = /^0\.(?:9|10)\.(?:0|[1-9]\d?)$/;
+const currentVersion = /^0\.(?:9|10|11)\.(?:0|[1-9]\d?)$/;
 const KINDS = ["revision", "error", "dissatisfied", "resolved"];
 const DAY = 86400;
 const dayUTC = seconds => new Date(seconds * 1000).toISOString().slice(0, 10);
@@ -50,7 +59,7 @@ function empty(status) {
 }
 
 async function parseSignal(request, path) {
-  const bound = path === OPEN ? guard.max_bytes : MAX_BYTES;
+  const bound = path === OPEN || path === CREATIVE ? guard.max_bytes : MAX_BYTES;
   const type = request.headers.get("content-type") || "";
   if (!/^application\/json(?:\s*;\s*charset\s*=\s*(?:"utf-8"|utf-8))?$/i.test(type)
       || request.headers.has("content-encoding")) return empty(415);
@@ -83,12 +92,15 @@ async function parseSignal(request, path) {
         !fields.every(k => Object.hasOwn(data, k) &&
           (k === "steps" || k === "solution" || k === "confirmed" || typeof data[k] === "string")) ||
         !/^[a-f0-9]{32}$/.test(data.nonce)) return empty(400);
-    if (path === OPEN) {
-      if (!/^0\.10\.(?:0|[1-9]\d?)$/.test(data.v) || data.policy !== guard.policy ||
-          data.consent !== guard.consent || data.confirmed !== true) return empty(400);
-      const summary = validatedSummary(data);
+    if (path === OPEN || path === CREATIVE) {
+      const creative = path === CREATIVE;
+      const rules = creative ? guard.creative : guard;
+      const version = creative ? /^0\.11\.(?:0|[1-9]\d?)$/ : /^0\.(?:10|11)\.(?:0|[1-9]\d?)$/;
+      if (!version.test(data.v) || data.policy !== rules.policy ||
+          data.consent !== rules.consent || data.confirmed !== true) return empty(400);
+      const summary = validatedSummary(data, creative);
       if (!summary) return empty(400);
-      // Store only these four generalized fields. No client-provided owner, label or decision.
+      // Store only the fixed generalized fields for this route. No client-provided owner, label or decision.
       return { v: data.v, nonce: data.nonce, summary: JSON.stringify(summary) };
     }
     if (path === "/v1/signal") {
@@ -123,7 +135,7 @@ function aggregate(db, path, data, now, key) {
   const { v, kind, topic, role, issue, context, impact, proof, steps } = data;
   const day = dayUTC(now);
   const unseen = "WHERE NOT EXISTS (SELECT 1 FROM dedupe WHERE nonce_hash = ? AND expires_at > ?) ";
-  if (path === OPEN) {
+  if (path === OPEN || path === CREATIVE) {
     return db.prepare("INSERT INTO open_lesson(day,v,summary) SELECT ?,?,? " + unseen +
       "ON CONFLICT DO NOTHING").bind(day, v, data.summary, key, now);
   }

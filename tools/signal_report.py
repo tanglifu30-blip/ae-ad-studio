@@ -13,14 +13,15 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 CODES = ROOT / "plugins/ae-ad-studio/skills/ae-ad-studio/scripts/feedback-codes.json"
-VERSION = re.compile(r"0\.(?:7\.[1-9][0-9]?|8\.2|(?:9|10)\.(?:0|[1-9][0-9]?))")
+VERSION = re.compile(r"0\.(?:7\.[1-9][0-9]?|8\.2|(?:9|10|11)\.(?:0|[1-9][0-9]?))")
 KINDS = {"error": "错误", "dissatisfied": "不满意", "revision": "修改偏好", "resolved": "已解决"}
 DATABASE = "ae-ad-studio-feedback"
 SQL = (
     "SELECT day,v,kind,topic,n FROM daily "
     "WHERE (v GLOB '0.7.[1-9]' OR v GLOB '0.7.[1-9][0-9]' OR v = '0.8.2' "
     "OR v GLOB '0.9.[0-9]' OR v GLOB '0.9.[1-9][0-9]' "
-    "OR v GLOB '0.10.[0-9]' OR v GLOB '0.10.[1-9][0-9]') "
+    "OR v GLOB '0.10.[0-9]' OR v GLOB '0.10.[1-9][0-9]' "
+    "OR v GLOB '0.11.[0-9]' OR v GLOB '0.11.[1-9][0-9]') "
     "AND day BETWEEN date('now','-13 days') AND date('now')"
 )
 
