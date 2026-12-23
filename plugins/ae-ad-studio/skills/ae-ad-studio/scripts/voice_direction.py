@@ -18,10 +18,17 @@ ORDER = ("happy", "angry", "sad", "afraid", "disgusted", "melancholic", "surpris
 PLAN = {"script", "mode", "beats"}
 BEAT = {"text", "intent", "vector", "pause_ms", "gain_db", "pace", "seed"}
 RATE = 48000
+# Scan positions, not a list of words. Include ideographic zero and supplementary Han.
+HAN = re.compile(r"[\u3007\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\U00020000-\U0002ee5f"
+                 r"\U0002f800-\U0002fa1f\U00030000-\U0003347f]")
 
 
 class PlanError(ValueError):
     """Only hard-coded messages, no user data."""
+
+
+class ContextError(PlanError):
+    """Stopped before the engine was loaded."""
 
 
 def require(ok, reason):
@@ -34,8 +41,8 @@ def unique(pairs):
     return dict(pairs)
 
 
-def read(path):
-    require(path.is_file() and path.stat().st_size <= 256000, "需要小于 256 KB 的本地清单")
+def read(path, *, limit=256000):
+    require(path.is_file() and path.stat().st_size <= limit, f"需要不超过 {limit//1000} KB 的本地清单")
     return json.loads(path.read_text("utf-8-sig"), object_pairs_hook=unique)
 
 
@@ -54,7 +61,7 @@ def string(s, size):
 
 
 def syllables(word, pinyin):
-    require(type(word) is str and re.fullmatch(r"[\u3400-\u9fff]{1,12}", word),
+    require(type(word) is str and 1 <= len(word) <= 12 and all(HAN.fullmatch(c) for c in word),
             "标注需对应一至十二个连续汉字")
     require(type(pinyin) is str and 0 < len(pinyin) <= 96, "需逐字指定带调拼音")
     tokens = pinyin.split(" ")
@@ -75,7 +82,7 @@ def spoken(beat):
         units = syllables(word, pinyin)
         require(type(at) is int and pos <= at < len(src) and src.startswith(word, at),
                 "读音位置须顺序排列、不重叠，并与本段原词完全一致")
-        parts.extend((src[pos:at], pinyin))
+        parts.extend((" " if tones and pos == at else src[pos:at], pinyin))
         tones.extend(units)
         pos = at+len(word)
     require(len(tones) <= 24, "单段拼音过多，请缩短意群")
@@ -149,6 +156,92 @@ def verify(plan):
                 reading_count=sum(len(b.get("readings", [])) for b in beats), requires_listening=True)
 
 
+def fingerprint(value):
+    data = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(data.encode("utf8")).hexdigest()
+
+
+def preflight(plan):
+    """Provide the host with the entire script, even with zero local matches."""
+    verify(plan)
+    lines = []
+    for n, beat in enumerate(plan["beats"], 1):
+        text = beat["text"]
+        han = "".join(HAN.findall(text))
+        lines.append(dict(segment=n, text=text, intent=beat["intent"], han=han,
+                          fixed=beat.get("readings", [])))
+    count = sum(len(line["han"]) for line in lines)
+    request = dict(schema="context-1", script=plan["script"], lines=lines, han_count=count,
+                   hints=suggest(plan)["matches"] if count else [])
+    return dict(request, context_id=fingerprint(request), needs_review=bool(count))
+
+
+def read_line(line, choice):
+    n = line["segment"]
+    require(type(choice) is dict and choice.keys() == {"segment", "han", "tones"} and
+            type(choice["segment"]) is int and choice["segment"] == n and choice["han"] == line["han"],
+            f"第 {n} 段缺失、错序或汉字与原文不符")
+    tones = choice["tones"]
+    require(type(tones) is str, f"第 {n} 段需要逐字拼音")
+    tokens = tones.split(" ") if tones else []
+    require(len(tokens) == len(line["han"]), f"第 {n} 段须按 han 逐字核读，每字一音")
+    decisions = {}
+    for match, token in zip(HAN.finditer(line["text"]), tokens):
+        at = match.start()
+        require(token != "?", f"第 {n} 段位置 {at} 读音未决，请先核对语境或专名依据")
+        require(re.fullmatch(r"(?:[a-z]{1,6}|[A-Z]{1,6})[1-5]", token),
+                f"第 {n} 段位置 {at} 须给出带调拼音，目标音用大写")
+        decisions[at] = token
+    fixed = set()
+    for item in line["fixed"]:
+        for at, sound in enumerate(item["pinyin"].split(), item["at"]):
+            require(decisions[at].upper() == sound, f"第 {n} 段位置 {at} 与已明确的读音冲突")
+            fixed.add(at)
+    return decisions, fixed
+
+
+def direct_readings(plan, review):
+    """Compile the host AI's contextual choices, without running another model or rewriting copy."""
+    packet = preflight(plan)
+    if not packet["needs_review"] and review is None:
+        return plan, None
+    require(review is not None, "录音前须运行 preflight，由视频创意按全文判音并提供 --review")
+    require(type(review) is dict and review.keys() == {"context_id", "lines"} and
+            review["context_id"] == packet["context_id"], "全文、语境或读音依据发生变化，请重新 preflight 判音")
+    rows = review["lines"]
+    require(type(rows) is list and len(rows) == len(packet["lines"]), "判音必须覆盖全部意群")
+    checks = [read_line(line, row) for line, row in zip(packet["lines"], rows)]
+    # A hint supplies a position, never a pronunciation. Different contextual
+    # choices for the same character also pin every occurrence across beats.
+    marked = set()
+    for hint in packet["hints"]:
+        marked.update((hint["segment"], hint["at"]+offset) for offset in range(len(hint["word"])))
+    varied, first = set(), {}
+    for line, (sounds, fixed) in zip(packet["lines"], checks):
+        for at, token in sounds.items():
+            char = line["text"][at]
+            if first.setdefault(char, token.upper()) != token.upper():
+                varied.add(char)
+    beats = []
+    for beat, line, (sounds, fixed) in zip(plan["beats"], packet["lines"], checks):
+        pins = list(line["fixed"])
+        for at, token in sounds.items():
+            char = beat["text"][at]
+            if at not in fixed and (token.isupper() or char in varied or (line["segment"], at) in marked):
+                pins.append(dict(at=at, word=char, pinyin=token.upper()))
+        beats.append(dict(beat, readings=sorted(pins, key=lambda item: item["at"])) if pins else dict(beat))
+    directed = dict(plan, beats=beats)
+    verify(directed)
+    receipt = dict(context_id=packet["context_id"], reviewed_han=packet["han_count"],
+                   pinned_han=sum(len(spoken(beat)[1]) for beat in beats),
+                   review_sha256=fingerprint(review), directed_sha256=direction_digest(directed))
+    return directed, receipt
+
+
+def direction_digest(plan):
+    return fingerprint([[beat["text"], beat["intent"], beat.get("readings", [])] for beat in plan["beats"]])
+
+
 def effective(model, vector):
     # Use this engine's calibration once. Multiplying by emo_alpha again blunts contrasts.
     normalized = model.normalize_emo_vec(list(vector), apply_bias=True)
@@ -168,11 +261,17 @@ def digest(file):
     return hashlib.sha256(file.read_bytes()).hexdigest()
 
 
-def synthesize(plan, speaker, dest, engine, takes, compare):
+def synthesize(plan, speaker, dest, engine, takes, compare, *, review=None):
+    try:
+        plan, receipt = direct_readings(plan, review)
+    except PlanError as exc:
+        raise ContextError(str(exc)) from exc
     require(speaker.is_file() and speaker.suffix.lower() == ".wav", "指定已获授权的本地 WAV 参考音色")
     require((engine/"indextts/infer_v2.py").is_file() and (engine/"checkpoints/config.yaml").is_file(),
             "请使用你信任的 IndexTTS2 安装目录")
     require(engine not in dest.parents and dest != engine, "请把输出写在引擎目录之外")
+    require(shutil.which("ffmpeg"), "请先准备好 FFmpeg")
+    dest.mkdir()
     weights = engine / "checkpoints"
     cache = engine / ".huggingface"
     with tempfile.TemporaryDirectory(dir=dest, prefix=".working-") as scratch:
@@ -220,7 +319,10 @@ def synthesize(plan, speaker, dest, engine, takes, compare):
                     jobs.append(dict(file=key, seed=seed, weights=params, sha256=digest(out),
                                      input_sha256=input_digest(beat)))
                     print(f"take={take} beat={i}/{len(tuned)}", file=sys.stderr, flush=True)
-            save(dest/"takes.json", dict(plan=plan, jobs=jobs))
+            manifest = dict(plan=plan, jobs=jobs)
+            if receipt:
+                manifest["context_review"] = receipt
+            save(dest/"takes.json", manifest)
         finally:
             os.chdir(original)
 
@@ -263,11 +365,21 @@ def write_wav(path, data, np):
         wav.writeframes(np.rint(data*32767).astype("<i2").tobytes())
 
 
+def read_takes(folder):
+    # 100 beats, 24 pinned syllables per beat and up to four passes can exceed the input limit.
+    return read(folder/"takes.json", limit=1024000)
+
+
 def assemble(folder, dest, choices=None, *, baseline=False, starts=None, end_ms=None):
     import numpy as np
-    spec = read(folder/"takes.json")
+    spec = read_takes(folder)
     plan = spec["plan"]
     report = verify(plan)
+    if "context_review" in spec:
+        receipt = spec["context_review"]
+        require(type(receipt) is dict and receipt.get("directed_sha256") == direction_digest(plan),
+                "配音上下文或读音已改变，请重新判音录制")
+        report["context_review"] = receipt
     count = report["segments"]
     if choices is None:
         choices = [0 if baseline else 1] * count
@@ -356,10 +468,12 @@ def main(argv=None):
     cli = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     sub = cli.add_subparsers(dest="action", required=True)
     sub.add_parser("locate", allow_abbrev=False)
-    for name in ("check","suggest","render","assemble"):
+    for name in ("check","suggest","preflight","render","assemble"):
         parser = sub.add_parser(name, allow_abbrev=False)
         parser.add_argument("source", type=Path)
-        if name not in ("check","suggest"):
+        if name in ("check", "render"):
+            parser.add_argument("--review", type=Path, help="本次 preflight 对应的逐字判音 JSON")
+        if name in ("render", "assemble"):
             parser.add_argument("--out", type=Path, required=True)
         if name=="render":
             parser.add_argument("--engine", type=Path, required=True)
@@ -379,16 +493,20 @@ def main(argv=None):
     plan=read(source)
     if args.action=="suggest":
         return suggest(plan)
-    report=verify(plan)
+    if args.action=="preflight":
+        return preflight(plan)
+    review = read(args.review) if args.review else None
     if args.action=="check":
-        return report
+        if args.review:
+            plan, receipt = direct_readings(plan, review)
+            return dict(verify(plan), needs_review=False, context_review=receipt,
+                        targets=[dict(segment=i, **mark) for i, beat in enumerate(plan["beats"], 1)
+                                 for mark in beat.get("readings", [])])
+        return dict(verify(plan), needs_review=bool(HAN.search(plan["script"])))
     out=args.out.resolve()
-    home=args.engine.resolve(strict=True)
-    speaker=args.speaker.resolve(strict=True)
-    require(home!=out and home not in out.parents, "输出须在引擎之外")
-    require(shutil.which("ffmpeg"), "请先准备好 FFmpeg")
-    out.mkdir()
-    synthesize(plan,speaker,out,home,args.takes,args.compare)
+    home=args.engine.resolve()
+    speaker=args.speaker.resolve()
+    synthesize(plan,speaker,out,home,args.takes,args.compare,review=review)
     results={"directed":assemble(out,out/"directed")}
     if args.compare:
         results["control"]=assemble(out,out/"control",baseline=True)
@@ -401,5 +519,11 @@ if __name__=="__main__":
     except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError, RuntimeError,
             ImportError, subprocess.SubprocessError, wave.Error) as exc:
         message = str(exc) if isinstance(exc, PlanError) else type(exc).__name__
-        print("生成未完成，保留已有录音。请检查清单、本地引擎、音色和输出目录。", message, file=sys.stderr)
+        if sys.argv[1:2] == ["locate"]:
+            prefix = "本机引擎配置检查未通过。"
+        elif isinstance(exc, ContextError) or sys.argv[1] in ("check", "preflight", "suggest"):
+            prefix = "文字检查未通过，未启动合成。"
+        else:
+            prefix = "生成未完成，保留已有录音。请检查清单、本地引擎、音色和输出目录。"
+        print(prefix, message, file=sys.stderr)
         sys.exit(1)
