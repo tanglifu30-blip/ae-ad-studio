@@ -61,6 +61,8 @@ python -B -X utf8 .\plugins\ae-ad-studio\skills\ae-ad-studio\scripts\ae_studio.p
 
 用 GitHub 插件源安装的用户可执行 `codex plugin marketplace upgrade ae-ad-studio-community` 刷新源，再在插件管理页核对已安装版本。使用 ZIP 的用户请下载新版并解压到新目录。先保留原工程与旧版本，升级后用测试副本复核。
 
-插件免费使用，无购买入口。所需宿主、软件、字体及素材需另行具备使用条件。项目独立开发，与 Adobe、OpenAI 无官方隶属关系。第三方运行库的许可见[依赖声明](plugins/ae-ad-studio/creative/server/THIRD_PARTY_NOTICES.txt)。
+插件免费使用，无购买入口。现有本地功能无需注册作者的账号或连接订阅服务。未来如推出可选的付费服务，将另行说明功能、价格、数据范围和使用条件。参见[免费版与后续服务](docs/editions.md)。
+
+所需宿主、软件、字体及素材需另行具备使用条件。项目独立开发，与 Adobe、OpenAI 无官方隶属关系。第三方运行库的许可见[依赖声明](plugins/ae-ad-studio/creative/server/THIRD_PARTY_NOTICES.txt)。
 
 [制作工作流](plugins/ae-ad-studio/skills/ae-ad-studio/references/creative.md) · [维护及回归](docs/maintenance.md)

@@ -19,6 +19,11 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
+      - name: Validate the public index and checked-out commit
+        shell: bash
+        run: |
+          python -B -X utf8 tools/public_guard.py --index
+          python -B -X utf8 tools/public_guard.py --tree HEAD
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '24'
@@ -28,7 +33,10 @@ jobs:
       - name: Check collector with an in-memory database
         run: node --test collector/worker.test.mjs
       - name: Build and check install archive
-        run: python -B -X utf8 tools/package_release.py
+        shell: bash
+        run: |
+          python -B -X utf8 tools/package_release.py --commit "$GITHUB_SHA"
+          python -B -X utf8 tools/public_guard.py --tree "$GITHUB_SHA" --zip build/ae-ad-studio-*.zip
 
   endpoint:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'

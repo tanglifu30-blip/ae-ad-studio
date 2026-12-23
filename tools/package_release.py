@@ -1,80 +1,100 @@
-"""Create a deterministic Codex local marketplace containing the runtime only."""
+"""Build the public marketplace from one approved Git commit, never the worktree."""
+import argparse
 import hashlib
+from io import BytesIO
 import json
+import os
 from pathlib import Path
-import re
 import subprocess
+import sys
 import tempfile
 import zipfile
 
-ROOT = Path(__file__).resolve().parents[1]
-RUNTIME = ROOT / "plugins/ae-ad-studio"
-CATALOG = ROOT / ".agents/plugins/marketplace.json"
-ASSETS = {"plugin.json", "mcp.json", ".mcp.json", ".codex-plugin/plugin.json",
-          "assets/keyframe.png", "creative/server/cli.mjs", "creative/server/dist/studio.js",
-          "creative/server/package.json", "creative/server/THIRD_PARTY_NOTICES.txt",
-          "creative/knowledge/dist/patterns.bundle.json"}
-SKILL = "skills/ae-ad-studio/"
+if __package__:
+    from . import public_guard as guard
+else:
+    import public_guard as guard
 
 
-def check(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-
-def files():
-    items = {CATALOG.relative_to(ROOT).as_posix(): CATALOG.read_bytes()}
-    for file in RUNTIME.rglob("*"):
-        check(not file.is_symlink() and file.resolve().is_relative_to(RUNTIME), "Unexpected link")
-        if not file.is_file() or "__pycache__" in file.parts:
-            continue
-        rel = file.relative_to(RUNTIME).as_posix()
-        allowed = rel in ASSETS or (rel.startswith(SKILL) and file.suffix in
-                  {".md", ".yaml", ".py", ".jsx", ".json", ".html"})
-        check(allowed and not any(s.startswith(".") for s in file.parts[len(RUNTIME.parts):]
-                                  if s not in {".mcp.json", ".codex-plugin"}), "Unexpected file " + rel)
-        b = file.read_bytes()
-        if file.suffix != ".png":
-            b = b.replace(b"\r\n", b"\n")
-            check(not re.search(rb"-----BEGIN [A-Z ]*PRIVATE KEY|gh[pousr]_[A-Za-z0-9]{30}|"
-                                rb"sk-[A-Za-z0-9_-]{30}|[a-zA-Z]:[\\/]+Users[\\/]+", b), "Review " + rel)
-        items[file.relative_to(ROOT).as_posix()] = b
-    for name in ASSETS | {SKILL+"SKILL.md", SKILL+"scripts/feedback.py", SKILL+"scripts/feedback-codes.json"}:
-        check("plugins/ae-ad-studio/"+name in items, "Missing " + name)
-    return items
-
-
-def main():
-    manifest = json.loads((RUNTIME / "plugin.json").read_bytes())
-    version = manifest["version"]
-    check(re.fullmatch(r"\d+\.\d+\.\d+", version), "Version expected")
-    data = files()
-    build = ROOT / "build"
-    build.mkdir(exist_ok=True)
-    target = build / f"ae-ad-studio-{version}.zip"
-    with tempfile.TemporaryDirectory() as scratch:
-        scratch = Path(scratch)
-        tmp = scratch / target.name
-        with zipfile.ZipFile(tmp, "w") as archive:
-            for path, content in sorted(data.items()):
-                entry = zipfile.ZipInfo(path, date_time=(2026, 1, 1, 0, 0, 0))
-                entry.create_system = 3
-                entry.external_attr = 0o100644 << 16
-                archive.writestr(entry, content, compress_type=zipfile.ZIP_DEFLATED, compresslevel=8)
-        with zipfile.ZipFile(tmp) as archive:
-            check(not archive.testzip() and sorted(data) == archive.namelist(), "Invalid ZIP")
+def check_runtime(payload, version):
+    """Only extract the archive just created from approved, exact member names."""
+    with tempfile.TemporaryDirectory(prefix="marketplace-check-") as directory:
+        scratch = Path(directory)
+        with zipfile.ZipFile(BytesIO(payload)) as archive:
+            guard.require(archive.namelist() == sorted(guard.ZIP_MEMBERS)
+                          and archive.testzip() is None, "Archive integrity failure")
             archive.extractall(scratch)
-        unpacked = scratch / "plugins/ae-ad-studio"
-        info = json.loads(subprocess.check_output(
-            ["node", unpacked / "creative/server/cli.mjs", "doctor"], cwd=scratch, timeout=40))
-        check(info["service"]["version"] == version and len(info["tools"]) == 4, "Bad runtime")
-        payload = tmp.read_bytes()
-        check(not target.exists() or target.read_bytes() == payload, "Existing artifact differs. Use a new version.")
-        target.write_bytes(payload)
+        cli = scratch / guard.PLUGIN / "creative/server/cli.mjs"
+        # Do not inherit node preload flags, account configuration or access tokens.
+        env = {k: v for k, v in os.environ.items() if k.upper() in {
+            "PATH", "SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT", "TEMP", "TMP", "SYSTEMDRIVE"
+        }}
+        run = subprocess.run(["node", cli, "doctor"], cwd=scratch, timeout=40, env=env,
+                             stdin=subprocess.DEVNULL, capture_output=True)
+        guard.require(run.returncode == 0, "Packaged runtime failed to start")
+        try:
+            info = json.loads(run.stdout)
+            valid = (info["version"] == info["service"]["version"] == version
+                     and info["transport"] == "stdio" and len(info["tools"]) == 4)
+        except (KeyError, TypeError, ValueError):
+            valid = False
+        guard.require(valid, "Packaged runtime check failed")
+
+
+def _check_directory(folder):
+    for path in (*reversed(folder.parents), folder):
+        if os.path.lexists(path):
+            guard.require(path.is_dir() and not path.is_symlink()
+                          and not getattr(path.lstat(), "st_file_attributes", 0) & 0x400,
+                          "Output path must contain only regular directories")
+
+
+def _same_or_new(path, expected):
+    if not os.path.lexists(path):
+        return False
+    message = ("Existing release file differs or is not a regular file. Nothing was replaced. "
+               "Choose a new version or --output-dir pointing to a fresh directory.")
+    guard.require(guard.regular(path), message)
+    with path.open("rb") as file:
+        guard.require(file.read(len(expected) + 1) == expected, message)
+    return True
+
+
+def build(revision, output_dir, root=guard.ROOT):
+    snapshot = guard.read_tree(revision, root)
+    payload = guard.canonical_zip(snapshot)
     digest = hashlib.sha256(payload).hexdigest()
-    target.with_suffix(".sha256").write_text(f"{digest}  {target.name}\n", encoding="ascii", newline="\n")
-    print(target.name, len(data), len(payload), digest)
+    folder = Path(os.path.abspath(output_dir))
+    _check_directory(folder)
+    archive = folder / f"ae-ad-studio-{snapshot.version}.zip"
+    checksum = archive.with_suffix(".sha256")
+    items = [(archive, payload), (checksum, f"{digest}  {archive.name}\n".encode("ascii"))]
+    # Check both destinations before creating either. Never replace an older artifact.
+    missing = [(path, data) for path, data in items if not _same_or_new(path, data)]
+    check_runtime(payload, snapshot.version)
+    folder.mkdir(exist_ok=True, parents=True)
+    _check_directory(folder)
+    for path, data in missing:
+        with path.open("xb") as file:
+            file.write(data)
+    guard.require(guard.verify_zip(snapshot, archive) == digest
+                  and _same_or_new(*items[1]), "Release verification failed")
+    return archive, digest, snapshot.commit
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("--commit", default="HEAD", help="Approved Git commit (default HEAD)")
+    parser.add_argument("--output-dir", type=Path, default=guard.ROOT / "build")
+    args = parser.parse_args(argv)
+    archive, digest, commit = build(args.commit, args.output_dir)
+    print(archive.name, len(guard.ZIP_MEMBERS), archive.stat().st_size, digest, commit)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except guard.GuardError as error:
+        sys.exit(str(error))
+    except (OSError, subprocess.SubprocessError) as error:
+        sys.exit("Release build failed: " + type(error).__name__)
