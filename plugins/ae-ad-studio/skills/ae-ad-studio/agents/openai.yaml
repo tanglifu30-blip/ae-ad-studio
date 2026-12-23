@@ -1,6 +1,6 @@
 interface:
-  display_name: "AE Ad Studio"
-  short_description: "在本机衔接创意分镜、原生 AE 动画和多版视频逐帧对照"
-  default_prompt: "使用 $ae-ad-studio 在本机核对参考片与素材，通过创意 MCP 设计开头，在独立副本制作可编辑 AE 工程，逐帧复核画面、声音和受保护区域。"
+  display_name: "项目总控"
+  short_description: "协调创意、AE 制作与独立审片，按项目授权决定交接和返工"
+  default_prompt: "使用 $ae-ad-studio 统筹这条买量广告，把创意交给视频创意，按我的范围安排制作与审片。"
 policy:
   allow_implicit_invocation: true

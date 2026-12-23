@@ -13,12 +13,12 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 CODES = ROOT / "plugins/ae-ad-studio/skills/ae-ad-studio/scripts/feedback-codes.json"
-VERSION = re.compile(r"0\.7\.([1-9][0-9]?)")
+VERSION = re.compile(r"0\.(?:7\.[1-9][0-9]?|8\.2)")
 KINDS = {"error": "错误", "dissatisfied": "不满意", "revision": "修改偏好", "resolved": "已解决"}
 DATABASE = "ae-ad-studio-feedback"
 SQL = (
     "SELECT day,v,kind,topic,n FROM daily "
-    "WHERE (v GLOB '0.7.[1-9]' OR v GLOB '0.7.[1-9][0-9]') "
+    "WHERE (v GLOB '0.7.[1-9]' OR v GLOB '0.7.[1-9][0-9]' OR v = '0.8.2') "
     "AND day BETWEEN date('now','-13 days') AND date('now')"
 )
 
@@ -89,10 +89,10 @@ def summarize(data, today=None):
         if first <= day <= today and n:
             period, versions = (current, newer_versions) if day >= split else (previous, older_versions)
             period[topic, kind] += n
-            versions[int(version.group(1)), kind] += n
+            versions[version.group(), kind] += n
 
     result = [
-        "# AE Ad Studio 0.7.1 至 0.7.99 匿名反馈",
+        "# AE Ad Studio 分版本匿名反馈",
         "",
         f"按 UTC 自然日汇总。本期 {split} 至 {today}，上期 {first} 至 {split - timedelta(days=1)}。",
         "当天数据可能尚不完整。计数代表收到的信号，无法据此推断用户人数或满意率。",
@@ -143,8 +143,8 @@ def summarize(data, today=None):
         "", "| 版本 | 错误 | 不满意 | 修改偏好 | 已解决 |", "|---|---:|---:|---:|---:|",
     ])
     patches = {v for v, _ in newer_versions} | {v for v, _ in older_versions}
-    for patch in sorted(patches, reverse=True):
-        result.append(comparison(f"0.7.{patch}", patch, newer_versions, older_versions))
+    for patch in sorted(patches, key=lambda s: tuple(map(int, s.split("."))), reverse=True):
+        result.append(comparison(patch, patch, newer_versions, older_versions))
     return "\n".join(result) + "\n"
 
 

@@ -1,0 +1,6 @@
+interface:
+  display_name: "视频创意"
+  short_description: "从拆片、创意方向、广告脚本到分镜改稿与知识积累，统一负责创意"
+  default_prompt: "使用 $video-creative 结合现有素材策划三种动机不同的开头，写出五列脚本，只做创意。"
+policy:
+  allow_implicit_invocation: true

@@ -35,7 +35,8 @@ def check_runtime(payload, version):
         try:
             info = json.loads(run.stdout)
             valid = (info["version"] == info["service"]["version"] == version
-                     and info["transport"] == "stdio" and len(info["tools"]) == 4)
+                     and info["transport"] == "stdio" and set(info["tools"]) == {"get_creative_patterns", "get_creative_notes", "prepare_creative_handoff",
+                     "build_storyboard", "check_compliance", "design_ae_openings"})
         except (KeyError, TypeError, ValueError):
             valid = False
         guard.require(valid, "Packaged runtime check failed")

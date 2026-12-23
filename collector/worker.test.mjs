@@ -181,3 +181,14 @@ test("example configuration has rate limiting, expiry scheduling and no persiste
   assert.deepEqual(config.ratelimits[0].simple, { limit: 12, period: 60 });
   assert.deepEqual(config.triggers.crons, ["*/5 * * * *"]);
 });
+
+test("retain previous counter protocol and count the current release", async t => {
+  const {send,rows}=setup(t);
+  const current=JSON.parse(readFileSync(new URL("../plugins/ae-ad-studio/plugin.json",import.meta.url))).version;
+  for (const [i,v] of [...new Set(["0.7.5","0.8.2",current])].entries()) {
+    const item={...sample,v,nonce:(i+1).toString(16).padStart(32,"0")};
+    assert.equal((await send(item)).status,204);
+    assert.equal((await send(item)).status,204);
+    assert.equal(rows("SELECT n FROM daily WHERE v='"+v+"'")[0].n,1);
+  }
+});

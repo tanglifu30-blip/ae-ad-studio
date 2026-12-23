@@ -1,0 +1,386 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "游戏买量素材套路条目",
+  "description": "一条可复用的素材套路。knowledge/patterns/ 下每个文件一条，文件名等于 id。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "category",
+    "genres",
+    "core_motivation",
+    "hook",
+    "flow",
+    "structure",
+    "duration_seconds",
+    "production",
+    "variation_knobs",
+    "risks",
+    "examples",
+    "provenance"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "英文短横线命名，与文件名一致"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 2,
+      "description": "套路名，给人看的"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "剧情反转",
+        "失败引导",
+        "玩法实录",
+        "数值成长",
+        "福利承诺",
+        "真人口播",
+        "明星代言",
+        "对比测评",
+        "大场面",
+        "角色PV",
+        "开局选择",
+        "小剧情",
+        "热梗借势",
+        "怀旧情怀"
+      ]
+    },
+    "genres": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "enum": [
+          "通用",
+          "传奇",
+          "仙侠",
+          "MMO",
+          "SLG",
+          "卡牌",
+          "二次元",
+          "休闲",
+          "消除",
+          "合成",
+          "动作",
+          "Roguelike",
+          "放置"
+        ]
+      },
+      "description": "适用品类"
+    },
+    "audience": {
+      "type": "string",
+      "description": "典型受众画像。素材也是人群筛选器（articles/03）：写清楚要吸引谁、劝退谁"
+    },
+    "core_motivation": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      },
+      "description": "打动用户的心理动机，如爽感、逆袭、怀旧、好胜、收集、占便宜"
+    },
+    "hook": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "window_seconds",
+        "visual",
+        "voiceover",
+        "caption",
+        "templates"
+      ],
+      "properties": {
+        "window_seconds": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 5,
+          "description": "钩子要在前几秒内完成"
+        },
+        "visual": {
+          "type": "string",
+          "description": "开场画面写法"
+        },
+        "voiceover": {
+          "type": "string",
+          "description": "开场口播/台词写法"
+        },
+        "caption": {
+          "type": "string",
+          "description": "开场大字幕写法"
+        },
+        "templates": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          },
+          "description": "可直接套用的钩子句式，占位符用 {游戏名} {卖点} 这类花括号"
+        }
+      }
+    },
+    "flow": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "七层心流（来源：articles/01）。每层写这条套路怎么做到；做不到或者很弱的也要写明，方便评审和补强",
+      "required": [
+        "hook",
+        "conflict",
+        "decision",
+        "feedback",
+        "reward",
+        "escalation",
+        "conversion"
+      ],
+      "properties": {
+        "hook": {
+          "type": "string",
+          "minLength": 4,
+          "description": "用户为什么停下来"
+        },
+        "conflict": {
+          "type": "string",
+          "minLength": 4,
+          "description": "现在有什么问题"
+        },
+        "decision": {
+          "type": "string",
+          "minLength": 4,
+          "description": "观众替角色做什么选择（把观看者变成决策者）"
+        },
+        "feedback": {
+          "type": "string",
+          "minLength": 4,
+          "description": "选择以后发生了什么"
+        },
+        "reward": {
+          "type": "string",
+          "minLength": 4,
+          "description": "用户得到了什么"
+        },
+        "escalation": {
+          "type": "string",
+          "minLength": 4,
+          "description": "为什么还要继续看"
+        },
+        "conversion": {
+          "type": "string",
+          "minLength": 4,
+          "description": "为什么最后点击，以及承接层：结尾怎么交给真实玩法，下载后第一步玩到什么"
+        }
+      }
+    },
+    "structure": {
+      "type": "array",
+      "minItems": 3,
+      "description": "按时间顺序的段落，秒数是推荐值",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "phase",
+          "start",
+          "end",
+          "content"
+        ],
+        "properties": {
+          "phase": {
+            "type": "string",
+            "description": "段落名，如 钩子 / 铺垫 / 爽点 / 转化"
+          },
+          "start": {
+            "type": "number",
+            "minimum": 0
+          },
+          "end": {
+            "type": "number",
+            "minimum": 1
+          },
+          "content": {
+            "type": "string",
+            "description": "这一段画面和台词要做什么"
+          }
+        }
+      }
+    },
+    "duration_seconds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min",
+        "max"
+      ],
+      "properties": {
+        "min": {
+          "type": "integer",
+          "minimum": 5
+        },
+        "max": {
+          "type": "integer",
+          "maximum": 180
+        }
+      }
+    },
+    "production": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "forms",
+        "cost"
+      ],
+      "properties": {
+        "forms": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "游戏录屏",
+              "配音解说",
+              "实拍剧情",
+              "真人口播",
+              "明星",
+              "3D/CG",
+              "2D动画",
+              "AE模板"
+            ]
+          }
+        },
+        "cost": {
+          "type": "string",
+          "enum": [
+            "低",
+            "中",
+            "高"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "variation_knobs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      },
+      "description": "做 A/B 变体时可以改动的维度"
+    },
+    "risks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "level",
+          "description",
+          "mitigation"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "极限词",
+              "假玩法",
+              "福利承诺",
+              "未成年人",
+              "抽卡概率",
+              "低俗擦边",
+              "代言人",
+              "肖像版权",
+              "贬低竞品",
+              "虚假数据",
+              "其他"
+            ]
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "高",
+              "中",
+              "低"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "mitigation": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "fatigue_notes": {
+      "type": "string",
+      "description": "这类素材的衰退规律和换新建议"
+    },
+    "examples": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "summary",
+          "source"
+        ],
+        "properties": {
+          "summary": {
+            "type": "string",
+            "description": "示例脚本梗概"
+          },
+          "source": {
+            "type": "string",
+            "description": "真实案例写链接；编的写“虚构示例”"
+          }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "basis"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "草稿",
+            "已审核",
+            "已用数据验证"
+          ]
+        },
+        "basis": {
+          "type": "string",
+          "enum": [
+            "行业常识",
+            "公开案例拆解",
+            "自有投放数据"
+          ]
+        },
+        "reviewer": {
+          "type": "string"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "updated": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      }
+    }
+  }
+}

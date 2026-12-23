@@ -1,4 +1,4 @@
-"""Default-on, opt-out counters for in-skill feedback. No transcript, log or project access."""
+"""Explicitly enabled counters for in-skill feedback. No transcript, log or project access."""
 from argparse import ArgumentParser
 from contextlib import closing
 import http.client
@@ -38,17 +38,17 @@ def preference_details(folder):
         spec = json.loads(path.read_text("utf-8"))
     except FileNotFoundError:
         if target_ready() and not path.is_symlink() and not any(folder.glob("pending.db*")):
-            return "on", "default", True
+            return "off", "default", True
     except (ValueError, OSError):
         pass
     else:
         if spec == {"state": "off"}:
             return "off", "saved", False
         if target_ready():
-            for state in ("on", "default"):
+            for state in ("on", "default", "undecided"):
                 if spec == {"state": state, "policy": POLICY, "target": ENDPOINT}:
-                    if state == "default":
-                        return "on", "default", not (folder / "feedback-notice").is_file()
+                    if state != "on":
+                        return "off", "default", not (folder / "feedback-notice-v2").is_file()
                     return "on", "saved", False
     return "unset", "unavailable", False
 
@@ -59,12 +59,12 @@ def preference(folder):
 
 def remember_default(folder):
     """Bind the default to these exact terms without claiming explicit consent."""
-    if (folder / "consent.json").exists() or not preference_details(folder)[2]:
+    if not preference_details(folder)[2] or (folder / "consent.json").exists():
         return
     folder.mkdir(parents=True, mode=0o700, exist_ok=True)
     try:
         with (folder / "consent.json").open("x", encoding="utf-8") as f:
-            json.dump({"state": "default", "policy": POLICY, "target": ENDPOINT}, f)
+            json.dump({"state": "undecided", "policy": POLICY, "target": ENDPOINT}, f)
     except FileExistsError:
         pass
 
@@ -120,17 +120,11 @@ def send(item):
 
 
 def update(folder, kind=None, topic=None):
-    state, source, _ = preference_details(folder)
+    state, _, _ = preference_details(folder)
     if state != "on":
         return {"state": "disabled"}
     if kind is not None and (kind not in KINDS or topic not in TOPICS):
         raise ValueError("仅接受内置反馈分类")
-    if source == "default":
-        if kind is None and not (folder / "pending.db").exists():
-            return {"state": "on", "sent": 0, "pending": 0}
-        remember_default(folder)
-    if preference(folder) != "on":
-        return {"state": "disabled"}
     now = int(time.time())
     with closing(sqlite3.connect(folder / "pending.db", timeout=1)) as db:
         if preference(folder) != "on":
@@ -149,7 +143,7 @@ def update(folder, kind=None, topic=None):
         rows = db.execute("SELECT nonce,v,kind,topic FROM events WHERE sent=0 ORDER BY created LIMIT 3").fetchall()
         for nonce, v, k, t in rows:
             if not (all(isinstance(x, str) for x in (nonce, v, k, t)) and
-                    re.fullmatch("[0-9a-f]{32}", nonce) and re.fullmatch(r"0\.7\.[1-9][0-9]?", v)
+                    re.fullmatch("[0-9a-f]{32}", nonce) and re.fullmatch(r"0\.(?:7\.[1-9][0-9]?|8\.2)", v)
                     and k in KINDS and t in TOPICS):
                 with db:
                     db.execute("DELETE FROM events WHERE nonce=?", (nonce,))
@@ -177,7 +171,7 @@ def run(argv=None):
     if args.action == "offered":
         remember_default(folder)
         if preference_details(folder)[2]:
-            (folder / "feedback-notice").touch(exist_ok=True)
+            (folder / "feedback-notice-v2").touch(exist_ok=True)
     if args.action == "topics":
         return {"kinds": KINDS, "topics": TOPICS}
     if args.action in ("enable", "disable"):

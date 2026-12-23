@@ -1845,10 +1845,10 @@ function nanoidOfLength(length) {
 }
 var duration = /^P(?:(\d+W)|(?!.*W)(?=\d|T\d)(\d+Y)?(\d+M)?(\d+D)?(T(?=\d)(\d+H)?(\d+M)?(\d+([.,]\d+)?S)?)?)$/;
 var guid = /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$/;
-var uuid = (version2) => {
-  if (!version2)
+var uuid = (version3) => {
+  if (!version3)
     return /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/;
-  return new RegExp(`^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-${version2}[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`);
+  return new RegExp(`^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-${version3}[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`);
 };
 var email = /^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$/;
 var _emoji = `^(?=[\\s\\S]*[\\p{Extended_Pictographic}\\p{Regional_Indicator}\\u20E3])[\\p{Extended_Pictographic}\\p{Emoji_Component}]+$`;
@@ -8525,14 +8525,14 @@ var SdkHttpError = class extends SdkError {
 };
 var FIRST_MODERN_PROTOCOL_VERSION = "2026-07-28";
 var SUPPORTED_MODERN_PROTOCOL_VERSIONS = [FIRST_MODERN_PROTOCOL_VERSION];
-function isModernProtocolVersion(version2) {
-  return version2 >= FIRST_MODERN_PROTOCOL_VERSION;
+function isModernProtocolVersion(version3) {
+  return version3 >= FIRST_MODERN_PROTOCOL_VERSION;
 }
 function legacyProtocolVersions(versions) {
-  return versions.filter((version2) => !isModernProtocolVersion(version2));
+  return versions.filter((version3) => !isModernProtocolVersion(version3));
 }
 function modernProtocolVersions(versions) {
-  return versions.filter((version2) => isModernProtocolVersion(version2));
+  return versions.filter((version3) => isModernProtocolVersion(version3));
 }
 function appendTextFallbackForNonObject(result) {
   const sc = result.structuredContent;
@@ -11052,8 +11052,8 @@ function getWireResultSchemas() {
   return wireResultSchemasMemo;
 }
 var MODERN_WIRE_REVISION = "2026-07-28";
-function codecForVersion(version2) {
-  return version2 !== void 0 && isModernProtocolVersion(version2) ? rev2026Codec : rev2025Codec;
+function codecForVersion(version3) {
+  return version3 !== void 0 && isModernProtocolVersion(version3) ? rev2026Codec : rev2025Codec;
 }
 function classifiedWireEra(classification) {
   if (classification.revision !== void 0) return codecForVersion(classification.revision).era;
@@ -12100,8 +12100,8 @@ var Protocol = class {
   */
   _negotiatedProtocolVersion;
   static {
-    writeNegotiatedProtocolVersion = (instance, version2) => {
-      instance._negotiatedProtocolVersion = version2;
+    writeNegotiatedProtocolVersion = (instance, version3) => {
+      instance._negotiatedProtocolVersion = version3;
     };
   }
   _supportedProtocolVersions;
@@ -20676,7 +20676,7 @@ function classifyResult(result, context) {
   const parsed = codecForVersion(MODERN_WIRE_REVISION).validateResult("server/discover", result);
   if (!parsed.ok) return { kind: "legacy" };
   const supportedVersions = parsed.value.supportedVersions;
-  const overlap = context.clientModernVersions.find((version2) => supportedVersions.includes(version2));
+  const overlap = context.clientModernVersions.find((version3) => supportedVersions.includes(version3));
   if (overlap !== void 0) return {
     kind: "modern",
     version: overlap,
@@ -20701,7 +20701,7 @@ function classifyRpcError(outcome, context) {
       requested: parseRequested(data) ?? context.requestedVersion
     }, message);
     const supportedModern = modernProtocolVersions(supported);
-    const mutual = context.clientModernVersions.find((version2) => supportedModern.includes(version2));
+    const mutual = context.clientModernVersions.find((version3) => supportedModern.includes(version3));
     if (mutual !== void 0) return {
       kind: "corrective",
       version: mutual,
@@ -21271,10 +21271,10 @@ var Client = class extends Protocol {
   * `'auto'` fallback included).
   */
   _outboundMetaEnvelope() {
-    const version2 = this._negotiatedProtocolVersion;
-    if (version2 === void 0) return void 0;
+    const version3 = this._negotiatedProtocolVersion;
+    if (version3 === void 0) return void 0;
     return this._wireCodec().outboundEnvelope({
-      protocolVersion: version2,
+      protocolVersion: version3,
       clientInfo: this._clientInfo,
       clientCapabilities: this._capabilities
     });
@@ -21566,16 +21566,16 @@ var Client = class extends Protocol {
     const discover = prior.discover;
     this._resetConnectionState();
     const explicit = this._supportedProtocolVersionsOption;
-    const version2 = (explicit && modernProtocolVersions(explicit).length > 0 ? modernProtocolVersions(explicit) : SUPPORTED_MODERN_PROTOCOL_VERSIONS).find((v) => discover.supportedVersions.includes(v));
-    if (version2 === void 0) throw new SdkError(SdkErrorCode.EraNegotiationFailed, "connect({ prior }) with a modern verdict requires a 2026-07-28+ mutual protocol version; the supplied DiscoverResult and this client's supportedProtocolVersions have no modern overlap. For a server known to be legacy, pass prior: { kind: 'legacy' } to skip the probe and initialize directly, or use versionNegotiation: { mode: 'auto' } to re-probe with legacy fallback.");
+    const version3 = (explicit && modernProtocolVersions(explicit).length > 0 ? modernProtocolVersions(explicit) : SUPPORTED_MODERN_PROTOCOL_VERSIONS).find((v) => discover.supportedVersions.includes(v));
+    if (version3 === void 0) throw new SdkError(SdkErrorCode.EraNegotiationFailed, "connect({ prior }) with a modern verdict requires a 2026-07-28+ mutual protocol version; the supplied DiscoverResult and this client's supportedProtocolVersions have no modern overlap. For a server known to be legacy, pass prior: { kind: 'legacy' } to skip the probe and initialize directly, or use versionNegotiation: { mode: 'auto' } to re-probe with legacy fallback.");
     await super.connect(transport2);
     this._discoverResult = discover;
     this._serverCapabilities = discover.capabilities;
     this._serverVersion = serverInfoFromDiscover(discover);
     this._cache.setServerIdentity(this._deriveServerIdentity(transport2));
     this._instructions = discover.instructions;
-    this._negotiatedProtocolVersion = version2;
-    transport2.setProtocolVersion?.(version2);
+    this._negotiatedProtocolVersion = version3;
+    transport2.setProtocolVersion?.(version3);
     if (this._listChangedConfig) try {
       this._setupListChangedHandlers(this._listChangedConfig);
     } catch (error2) {
@@ -21632,9 +21632,9 @@ var Client = class extends Protocol {
   * established.
   */
   getProtocolEra() {
-    const version2 = this._negotiatedProtocolVersion;
-    if (version2 === void 0) return void 0;
-    return isModernProtocolVersion(version2) ? "modern" : "legacy";
+    const version3 = this._negotiatedProtocolVersion;
+    if (version3 === void 0) return void 0;
+    return isModernProtocolVersion(version3) ? "modern" : "legacy";
   }
   /**
   * After initialization has completed, this may be populated with information about the server's instructions.
@@ -22747,8 +22747,10 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 var service = fileURLToPath(new URL("./dist/studio.js", import.meta.url));
-var client = new Client({ name: "ae-ad-studio", version: "0.7.5" });
-var transport = new StdioClientTransport({ command: process.execPath, args: [service], stderr: "inherit" });
+var version2 = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")).version;
+var client = new Client({ name: "ae-ad-studio", version: version2 });
+var profileEnv = process.env.CODEX_HOME ? { CODEX_HOME: process.env.CODEX_HOME } : {};
+var transport = new StdioClientTransport({ command: process.execPath, args: [service], stderr: "inherit", env: profileEnv });
 var [command, input, out] = process.argv.slice(2);
 if (out && existsSync(out)) throw Error("拒绝覆盖已有记录 " + out);
 async function call(name, args) {
@@ -22759,8 +22761,8 @@ async function call(name, args) {
 try {
   await client.connect(transport);
   const tools = (await client.listTools()).tools.map((x) => x.name);
-  const trace = { version: "0.7.5", transport: "stdio", tools, service: client.getServerVersion(), prompts: (await client.listPrompts()).prompts.map((x) => x.name) };
-  const data = input ? JSON.parse(readFileSync(resolve(input), "utf8").replace(/^\uFEFF/, "")) : {};
+  const trace = { version: version2, transport: "stdio", tools, service: client.getServerVersion(), prompts: (await client.listPrompts()).prompts.map((x) => x.name) };
+  const data = input ? JSON.parse(readFileSync(input === "-" ? 0 : resolve(input), "utf8").replace(/^\uFEFF/, "")) : {};
   let result = trace;
   if (command === "openings") {
     const ideas = await call("get_creative_patterns", { ids: ["gameplay-highlight", "opening-choice", "number-growth"], limit: 3 });
@@ -22784,7 +22786,17 @@ try {
     result = { boards, receipt: trace };
   } else if (command === "patterns") {
     result = await call("get_creative_patterns", data);
-  } else if (command !== "doctor") throw Error("doctor | openings | patterns | storyboard | batch   [input.json] [output.json]");
+  } else if (command === "notes") {
+    result = await call("get_creative_notes", data);
+  } else if (command === "handoff") {
+    result = await call("prepare_creative_handoff", data);
+  } else if (command === "compliance") {
+    result = await call("check_compliance", data);
+  } else if (command === "doctor") {
+    const { patterns, ...source } = await call("get_creative_patterns", { limit: 1 });
+    const { notes, ...private_notes } = await call("get_creative_notes", { limit: 1 });
+    result = { ...trace, source, private_notes };
+  } else throw Error("doctor | openings | patterns | notes | handoff | compliance | storyboard | batch   [input.json|-] [output.json]");
   if (out) {
     writeFileSync(out, JSON.stringify(result, null, 2) + "\n", { flag: "wx" });
     console.log(JSON.stringify({ ok: true, out, tools }));

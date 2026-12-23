@@ -46,26 +46,28 @@ class SignalClientTests(unittest.TestCase):
             self.assertEqual(client.run(args), {"state": "disabled"})
         self.send.assert_not_called()
 
-    def test_new_install_is_on_without_prompts_writes_or_network(self):
+    def test_new_install_off_without_writes_or_network(self):
         info = client.run(["status"])
-        self.assertEqual((info["state"], info["source"], info["notice_due"]), ("on", "default", True))
-        self.assertEqual(client.run(["flush"]), {"state": "on", "sent": 0, "pending": 0})
+        self.assertEqual((info["state"], info["source"], info["notice_due"]), ("off", "default", True))
+        self.assert_disabled()
         self.assertFalse(self.folder.exists())
         self.send.assert_not_called()
 
     def test_notice_is_informational_and_does_not_claim_consent(self):
         for _ in range(2):
             info = client.run(["offered"])
-            self.assertEqual((info["state"], info["source"], info["notice_due"]), ("on", "default", False))
+            self.assertEqual((info["state"], info["source"], info["notice_due"]), ("off", "default", False))
         self.assertEqual(json.loads((self.folder / "consent.json").read_bytes()),
-                         {"state": "default", "target": TARGET, "policy": client.POLICY})
+                         {"state": "undecided", "target": TARGET, "policy": client.POLICY})
         self.assertFalse(self.db.exists())
         self.send.assert_not_called()
 
-    def test_first_feedback_works_without_enable_then_disable_discards_pending(self):
+    def test_first_feedback_requires_enable_then_disable_discards_pending(self):
+        self.assert_disabled()
+        self.enable()
         self.send.return_value = False
         self.assertEqual(client.run(["record", "error", "render"])["pending"], 1)
-        self.assertEqual(client.run(["status"])["source"], "default")
+        self.assertEqual(client.run(["status"])["source"], "saved")
         self.assertEqual(set(self.send.call_args.args[0]), {"v", "kind", "topic", "nonce"})
         self.send.reset_mock()
         self.assertEqual(client.run(["disable"])["state"], "off")
@@ -73,13 +75,18 @@ class SignalClientTests(unittest.TestCase):
         self.assertEqual(client.run(["offered"])["state"], "off")
         self.assert_disabled()
 
-    def test_unannounced_first_record_does_not_suppress_notice_or_retry(self):
-        self.send.side_effect = [False, True]
-        self.assertEqual(client.run(["record", "revision", "style"])["pending"], 1)
+    def test_legacy_default_does_not_grant_permission_or_replay(self):
+        self.folder.mkdir()
+        (self.folder/"consent.json").write_text(json.dumps({"state":"default","target":TARGET,"policy":client.POLICY}), encoding="utf8")
+        self.db.touch()
         self.assertTrue(client.run(["status"])["notice_due"])
-        self.assertEqual(client.run(["flush"])["sent"], 1)
+        self.assert_disabled()
         self.assertFalse(client.run(["offered"])["notice_due"])
-        self.assertEqual(self.send.call_count, 2)
+        self.assert_disabled()
+        self.enable()
+        self.assertFalse(self.db.exists())
+        self.assertEqual(client.run(["flush"])["sent"], 0)
+        self.send.assert_not_called()
 
     def test_disable_before_first_use_and_reenable_only_by_explicit_choice(self):
         self.assertEqual(client.run(["disable"])["state"], "off")
@@ -110,6 +117,7 @@ class SignalClientTests(unittest.TestCase):
         self.send.assert_not_called()
 
     def test_missing_preference_does_not_forward_orphaned_queue(self):
+        self.enable()
         self.send.return_value = False
         client.run(["record", "revision", "timing"])
         self.send.reset_mock()
@@ -182,6 +190,7 @@ class SignalClientTests(unittest.TestCase):
         self.send.assert_not_called()
 
     def test_disable_writes_off_before_waiting_for_windows_to_release_queue(self):
+        self.enable()
         self.send.return_value = False
         client.run(["record", "revision", "style"])
         self.send.reset_mock()
@@ -209,6 +218,7 @@ class SignalClientTests(unittest.TestCase):
             remember(folder)
 
         with patch.object(client, "remember_default", concurrent_close):
+            self.assertEqual(client.run(["offered"])["state"], "off")
             self.assertEqual(client.run(["record", "revision", "style"]), {"state": "disabled"})
         self.assertEqual(client.run(["status"])["state"], "off")
         self.assertFalse(self.db.exists())

@@ -1,0 +1,6 @@
+interface:
+  display_name: "AE 制作"
+  short_description: "把已确认分镜映射到素材和可编辑 AE 图层，保护原帧与原声"
+  default_prompt: "使用 $ae-production 按指定分镜在副本中制作可编辑 AE 工程，保留原声和保护段。"
+policy:
+  allow_implicit_invocation: true

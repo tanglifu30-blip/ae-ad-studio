@@ -78,11 +78,11 @@ def main():
         check(actual == expected, "Installed plugin differs from verified release ZIP")
         scripts = installed / "skills" / PLUGIN / "scripts"
         info = command(sys.executable, "-B", "-X", "utf8", scripts / "ae_studio.py", "creative", "doctor")
-        check(info["ok"] and info["data"]["ready"] and len(info["data"]["tools"]) == 4, "Doctor failed")
+        check(info["ok"] and info["data"]["ready"] and len(info["data"]["tools"]) == 6, "Doctor failed")
         catalog = command("node", installed / "creative/server/cli.mjs", "patterns")
         check(len(catalog["patterns"]) == 6, "Pattern search failed")
         print(json.dumps(dict(source="github" if opts.github else "zip", version=version,
-                              installed_files=len(actual), ready=True, tools=4, patterns=len(catalog["patterns"]))))
+                              installed_files=len(actual), ready=True, tools=6, patterns=len(catalog["patterns"]))))
 
 
 if __name__ == "__main__":

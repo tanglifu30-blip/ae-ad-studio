@@ -66,7 +66,8 @@ class PluginTests(unittest.TestCase):
         self.assertEqual(info["service"], {"name": "ae-creative", "version": version})
         self.assertEqual(info["transport"], "stdio")
         self.assertCountEqual(info["tools"], ["get_creative_patterns", "build_storyboard",
-                                              "check_compliance", "design_ae_openings"])
+                                              "check_compliance", "design_ae_openings",
+                                              "get_creative_notes", "prepare_creative_handoff"])
         self.assertCountEqual(info["prompts"], ["write_ua_script", "deconstruct_creative"])
 
     def test_pattern_library(self):

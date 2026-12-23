@@ -18,7 +18,7 @@ import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-POLICY_VERSION = 2
+POLICY_VERSION = 3
 PLUGIN = "plugins/ae-ad-studio/"
 CATALOG = ".agents/plugins/marketplace.json"
 ICON = PLUGIN + "assets/keyframe.png"
@@ -29,6 +29,23 @@ RUNTIME = frozenset(PLUGIN + path for path in """
 .codex-plugin/plugin.json
 .mcp.json
 assets/keyframe.png
+assets/keyframe.svg
+skills/ae-ad-studio/references/execution.md
+skills/ae-production/SKILL.md
+skills/ae-production/agents/openai.yaml
+skills/ae-review/SKILL.md
+skills/ae-review/agents/openai.yaml
+skills/video-creative/SKILL.md
+skills/video-creative/agents/openai.yaml
+skills/video-creative/references/anti-slop-human-voice.md
+skills/video-creative/references/divergence-algorithms.md
+skills/video-creative/references/false-hook.md
+skills/video-creative/references/learning.md
+skills/video-creative/references/platform-douyin-toutiao.md
+skills/video-creative/references/platform-guangdiantong-ads.md
+skills/video-creative/references/platform-xiaohongshu.md
+skills/video-creative/references/tools.md
+skills/video-creative/references/writing.md
 creative/knowledge/dist/patterns.bundle.json
 creative/server/THIRD_PARTY_NOTICES.txt
 creative/server/cli.mjs
@@ -161,6 +178,12 @@ tools/package_release.py
 tools/public_guard.py
 tools/signal_report.py
 tools/verify_install.py
+tools/creative/src/handoff.ts
+tools/creative/src/knowledge.ts
+tools/creative/src/pattern.schema.json
+tools/creative/src/validate.mjs
+tools/creative/test-knowledge.mjs
+tests/test_distribution.py
 """.split())
 
 DIRECTORIES = {p.as_posix() for f in TRACKED for p in Path(f).parents if p != Path(".")}

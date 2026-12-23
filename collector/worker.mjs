@@ -39,7 +39,7 @@ async function parseSignal(request) {
     const data = JSON.parse(text);
     if (!data || Array.isArray(data) || Object.keys(data).length !== 4
         || !["v", "kind", "topic", "nonce"].every(k => Object.hasOwn(data, k) && typeof data[k] === "string")
-        || !/^0\.7\.[1-9]\d?$/.test(data.v) || !KINDS.includes(data.kind)
+        || !/^0\.(?:7\.[1-9]\d?|8\.2)$/.test(data.v) || !KINDS.includes(data.kind)
         || !Object.hasOwn(topics, data.topic) || !/^[a-f0-9]{32}$/.test(data.nonce)) return empty(400);
     return data;
   } catch {

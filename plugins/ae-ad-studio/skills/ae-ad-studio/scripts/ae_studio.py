@@ -36,7 +36,7 @@ def parser():
     s.add_argument('--agree',action='store_true')
     route('doctor','检查本机 Python、FFmpeg、AE 环境',workspace=False)
     s=route('creative','通过本机 MCP 设计多版开头、整理分镜与检查文案',workspace=False)
-    s.add_argument('action',choices=['doctor','patterns','openings','storyboard','batch'])
+    s.add_argument('action',choices=['doctor','patterns','openings','storyboard','batch','notes','handoff','compliance'])
     s.add_argument('--input',help='素材事实或脚本 JSON')
     s.add_argument('--output',help='另存新 JSON，默认把结果返回对话')
     s.add_argument('--project-info',help='项目描述 JSON，核对开头的帧数或生成分镜图层草稿')

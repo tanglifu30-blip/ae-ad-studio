@@ -1,0 +1,6 @@
+interface:
+  display_name: "独立审片"
+  short_description: "逐帧检查可编辑工程、实渲、声音、保护段，定位问题并分配返工"
+  default_prompt: "使用 $ae-review 独立核对成片、分镜和原声，标明证据与待复核项，保持交付原件不动。"
+policy:
+  allow_implicit_invocation: true

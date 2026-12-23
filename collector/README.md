@@ -15,7 +15,7 @@
 {"v":"0.7.1","kind":"revision","topic":"opening","nonce":"203eda34f8fa404baf50acba2c825bac"}
 ```
 
-- `v` 接受 0.7.1 至 0.7.99，补丁号无前导零。
+- `v` 接受历史 0.7.1 至 0.7.99 及统一版 0.8.2，拒绝额外后缀和前导零。
 - `kind` 可选 `revision`、`error`、`dissatisfied`、`resolved`。
 - `topic` 取自[分类表](../plugins/ae-ad-studio/skills/ae-ad-studio/scripts/feedback-codes.json)的键。修改分类后需同步部署接收端。
 - `nonce` 由客户端为每次事件独立生成，使用 16 个随机字节编码为 32 位小写十六进制。同一次重试沿用原值。请勿编码用户信息。

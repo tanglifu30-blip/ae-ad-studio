@@ -1,11 +1,12 @@
 {
   "name": "ae-ad-studio",
-  "version": "0.7.5",
-  "description": "在本机把买量创意转为 AE 分镜、时间轴和可编辑开头，保留原生图层与声音，逐帧验证保护段。",
+  "version": "0.8.2",
+  "description": "游戏买量广告本地协作。视频创意负责全部创意，项目总控协调 AE 制作、实渲和独立审片。",
   "keywords": [
-    "创意MCP",
-    "开头变体",
-    "分镜转时间轴",
+    "视频创意",
+    "广告脚本",
+    "创意知识库",
+    "独立审片",
     "after-effects",
     "motion-graphics",
     "game-ad",
@@ -18,13 +19,16 @@
     "受击特效",
     "图层索引",
     "AE表达式",
-    "路径联动"
+    "路径联动",
+    "创意MCP",
+    "开头变体",
+    "分镜转时间轴"
   ],
   "skills": "./skills",
   "interface": {
-    "displayName": "AE Ad Studio",
-    "shortDescription": "为游戏广告设计开头并制作可编辑的 AE 工程",
-    "longDescription": "在本机把买量创意转为 AE 分镜、时间轴和可编辑开头，保留原生图层与声音，逐帧验证保护段。创意检索、文案初筛与结构化分镜在本地 MCP 里完成。可在副本中为已确认的源工程创建多种独立开头和共用正文，交付可编辑工程、全片与左右对照。保留原始序列帧、转身与射击联动工作流。需要本地 Node.js、Python、FFmpeg 和 After Effects。 适用 Windows。匿名分类反馈默认开启。仅向项目的 Cloudflare 服务发送版本、反馈类型、问题类别和随机防重码，不发送原话或素材。随时说“关闭匿名反馈”即可停用，原有关闭设置继续有效。",
+    "displayName": "AE Ad Studio · 买量视频工作室",
+    "shortDescription": "视频创意、AE 制作和独立审片协作",
+    "longDescription": "项目总控、视频创意、AE 制作、独立审片分工。支持内置创意方法、本地 MCP、五列分镜、多版开头、原生工程副本改字、动态文字检查、角色与弹道联动、逐帧复核和可编辑交付。纯创意无需启动 AE。制作需要 Windows、Node.js、Python、FFmpeg 和 After Effects。匿名计数需明确同意，仅发送版本、反馈类型、类别和随机防重码，可随时关闭。使用前升级另行选择。",
     "category": "Creativity",
     "capabilities": [
       "Interactive",
@@ -34,14 +38,14 @@
     "logo": "./assets/keyframe.png",
     "composerIcon": "./assets/keyframe.png",
     "defaultPrompt": [
-      "分析我提供的参考广告，先给出可用现有素材完成的三种不同开头。",
-      "在已确认工程的独立副本设计三个开头，后续画面和音频不变，生成可编辑 AEP 和左右对照。",
-      "把五列广告脚本转成分镜，检查口播时长和字幕，再按实际素材编排可编辑图层。"
+      "只分析我提供的参考视频，先给分镜、需准备的素材和目录，不制作工程。",
+      "用我的角色和怪物素材复刻参考片。保持原始序列帧，怪物随行进方向转身，缺图只用内置生图。交付可编辑 AE 工程、成片和原声左右对照。",
+      "逐帧复核怪物转向、退场、命中特效与原声。遮挡时单独检查队列，确认问题后在副本试修并重渲，保留已认可的工程。"
     ],
     "websiteURL": "https://github.com/tanglifu30-blip/ae-ad-studio",
     "supportURL": "https://github.com/tanglifu30-blip/ae-ad-studio/issues/new/choose",
     "privacyPolicyURL": "https://github.com/tanglifu30-blip/ae-ad-studio/blob/main/docs/privacy.md"
   },
-  "requires_local_executor": true,
-  "mcpServers": "./.mcp.json"
+  "mcpServers": "./.mcp.json",
+  "requires_local_executor": true
 }

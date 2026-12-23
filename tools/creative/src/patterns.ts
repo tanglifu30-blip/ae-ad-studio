@@ -22,8 +22,8 @@ export class PatternLibrary {
   /** 版本号：bundle 的修改日期加内容哈希前 8 位，存进每条脚本，方便按版本比较效果 */
   readonly version: string;
 
-  constructor(bundlePath: string) {
-    const text = readFileSync(bundlePath, "utf8");
+  constructor(bundlePath: string, entries?:Pattern[]) {
+    const text = entries ? JSON.stringify(entries, null, 2)+"\n" : readFileSync(bundlePath, "utf8");
     this.patterns = JSON.parse(text) as Pattern[];
     // 版本只由内容决定：最近一次更新日期 + 内容哈希。同一份 bundle 在哪台机器上都是同一个版本号
     const day = this.patterns.map((p) => p.provenance.updated ?? "").sort().at(-1) || "unknown";
@@ -50,7 +50,7 @@ export class PatternLibrary {
     if (opts.keyword) {
       const k = opts.keyword.toLowerCase();
       list = list.filter((p) =>
-        [p.id, p.name, p.category, ...p.core_motivation, ...p.hook.templates, ...Object.values(p.flow), ...p.examples.map((e) => e.summary)]
+        [p.id, p.name, p.category, ...p.genres, p.hook.visual,p.hook.caption,p.hook.voiceover, ...p.core_motivation, ...p.hook.templates, ...Object.values(p.flow), ...p.examples.map((e) => e.summary)]
           .join(" ").toLowerCase().includes(k));
     }
     return list.slice(0, opts.limit);
@@ -59,7 +59,7 @@ export class PatternLibrary {
   /** 给 AI 看的精简版：去掉 provenance 和来源链接，案例只留摘要 */
   static brief(p: Pattern): Record<string, unknown> {
     return {
-      id: p.id, name: p.name, category: p.category, genres: p.genres, audience: p.audience,
+      id: p.id, status: p.provenance.status, name: p.name, category: p.category, genres: p.genres, audience: p.audience,
       core_motivation: p.core_motivation, hook: p.hook, flow: p.flow, structure: p.structure,
       duration_seconds: p.duration_seconds, production: p.production, variation_knobs: p.variation_knobs,
       risks: p.risks, fatigue_notes: p.fatigue_notes,
