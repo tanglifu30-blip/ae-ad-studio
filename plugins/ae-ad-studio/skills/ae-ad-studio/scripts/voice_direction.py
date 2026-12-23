@@ -53,14 +53,86 @@ def string(s, size):
     return type(s) is str and 0 < len(s) <= size and s.strip() == s and all(c.isprintable() for c in s)
 
 
+def syllables(word, pinyin):
+    require(type(word) is str and re.fullmatch(r"[\u3400-\u9fff]{1,12}", word),
+            "标注需对应一至十二个连续汉字")
+    require(type(pinyin) is str and 0 < len(pinyin) <= 96, "需逐字指定带调拼音")
+    tokens = pinyin.split(" ")
+    require(len(tokens) == len(word) and all(re.fullmatch(r"[A-Z]{1,6}[1-5]", token) for token in tokens),
+            "每个汉字一个大写拼音和声调数字，音节之间用单个空格")
+    return tokens
+
+
+def spoken(beat):
+    """Use per-occurrence pronunciation cues only on the synthesis branch."""
+    src = beat["text"]
+    readings = beat.get("readings", [])
+    require(type(readings) is list and len(readings) <= 24, "请逐个标明需要核音的词")
+    pos, parts, tones = 0, [], []
+    for item in readings:
+        require(type(item) is dict and item.keys() == {"at", "word", "pinyin"}, "检查读音标注字段")
+        at, word, pinyin = item["at"], item["word"], item["pinyin"]
+        units = syllables(word, pinyin)
+        require(type(at) is int and pos <= at < len(src) and src.startswith(word, at),
+                "读音位置须顺序排列、不重叠，并与本段原词完全一致")
+        parts.extend((src[pos:at], pinyin))
+        tones.extend(units)
+        pos = at+len(word)
+    require(len(tones) <= 24, "单段拼音过多，请缩短意群")
+    return "".join(parts)+src[pos:], tones
+
+
+def input_digest(beat):
+    text, _ = spoken(beat)
+    return hashlib.sha256(text.encode("utf8")).hexdigest()
+
+
+def verify_tokens(model, beat):
+    text, expected = spoken(beat)
+    if not expected:
+        return
+    # Check the loaded model instead of trusting a separate vocabulary download.
+    expected = [model.normalizer.correct_pinyin(token) for token in expected]
+    tokens = model.tokenizer.tokenize(text)
+    found = [token for token in tokens if re.fullmatch(r"[A-Z]{1,6}[1-5]", token)]
+    ids = model.tokenizer.convert_tokens_to_ids(tokens)
+    require(found == expected and len(ids) == len(tokens) and model.tokenizer.unk_token_id not in ids,
+            "本机分词结果未完整识别目标读音，请核对带调拼音和上下文")
+
+
+def suggest(plan):
+    """Only surface exact matches in an optional local glossary. Never rewrite a script."""
+    verify(plan)
+    root = local_hint().parent
+    path = root/"voice-readings.json"
+    if not path.exists():
+        return dict(configured=False, matches=[])
+    require(path.is_file() and path.resolve() == path and not path.is_symlink() and
+            path.stat().st_nlink == 1 and path.stat().st_size <= 16384, "检查本机读音表")
+    entries = read(path)
+    require(type(entries) is dict and len(entries) <= 128, "本机读音表应为词和带调拼音的映射")
+    result = []
+    for word, pinyin in entries.items():
+        syllables(word, pinyin)
+        for index, beat in enumerate(plan["beats"], 1):
+            start = 0
+            while (at := beat["text"].find(word, start)) >= 0:
+                require(len(result) < 500, "读音候选过多，请分批核对")
+                result.append(dict(segment=index, at=at, word=word, pinyin=pinyin))
+                start = at+1
+    result.sort(key=lambda row:(row["segment"],row["at"],-len(row["word"])))
+    return dict(configured=True, matches=result)
+
+
 def verify(plan):
     require(type(plan) is dict and plan.keys() == PLAN and plan["mode"] in ("arc", "steady"), "检查计划与表演模式")
     beats = plan["beats"]
     require(type(beats) is list and 1 <= len(beats) <= 100, "按意群划分一到一百段")
     for row in beats:
-        require(type(row) is dict and row.keys() == BEAT, "每段须有正文、表演意图、情绪向量、停顿、增益、语速和种子")
+        require(type(row) is dict and row.keys() in (BEAT, BEAT | {"readings"}), "每段须有正文、表演意图、情绪向量、停顿、增益、语速和种子")
         require(string(row["text"], 90) and re.search(r"\w", row["text"]) and
                 string(row["intent"], 90), "每段需有可读正文与独立表演意图")
+        spoken(row)
         v = row["vector"]
         require(type(v) is list and len(v) == 8 and all(unit(x, 0, 1) for x in v) and 0 < sum(v) <= 1.5,
                 "使用八维非负权重，单项不超过一，总和大于零且不超过一点五")
@@ -74,7 +146,7 @@ def verify(plan):
         require(len(beats) >= 2 and len(set(r["intent"] for r in beats)) > 1 and spread >= .25,
                 "情绪转折不清楚，请重新导演。明确要求克制或单句时可用 steady")
     return dict(segments=len(beats), mode=plan["mode"], order=ORDER, requested_span=round(spread, 3),
-                requires_listening=True)
+                reading_count=sum(len(b.get("readings", [])) for b in beats), requires_listening=True)
 
 
 def effective(model, vector):
@@ -86,7 +158,7 @@ def effective(model, vector):
 
 
 def voice_args(beat, weights, speaker, dest):
-    return dict(spk_audio_prompt=str(speaker), output_path=str(dest), text=beat["text"],
+    return dict(spk_audio_prompt=str(speaker), output_path=str(dest), text=spoken(beat)[0],
                 emo_vector=weights, emo_alpha=1.0, use_emo_text=False, use_random=False,
                 temperature=.77, top_p=.85, top_k=34, num_beams=2, max_mel_tokens=1100,
                 interval_silence=100, verbose=False)
@@ -123,6 +195,8 @@ def synthesize(plan, speaker, dest, engine, takes, compare):
                 cuda = torch.cuda.is_available()
                 model = IndexTTS2(cfg_path=str(weights/"config.yaml"), model_dir=str(weights), use_fp16=cuda,
                                   device="cuda:0" if cuda else "cpu", use_deepspeed=False, use_cuda_kernel=False)
+            for beat in plan["beats"]:
+                verify_tokens(model, beat)
             tuned = [effective(model, row["vector"]) for row in plan["beats"]]
             if plan["mode"] == "arc":
                 require(max(sum(abs(a-b) for a,b in zip(x,y)) for x in tuned for y in tuned) >= .18,
@@ -143,7 +217,8 @@ def synthesize(plan, speaker, dest, engine, takes, compare):
                             contextlib.redirect_stdout(quiet), contextlib.redirect_stderr(quiet):
                         model.infer(**voice_args(beat, params, speaker, out))
                     require(out.is_file() and out.stat().st_size > 2000, "引擎没有生成有效音频")
-                    jobs.append(dict(file=key, seed=seed, weights=params, sha256=digest(out)))
+                    jobs.append(dict(file=key, seed=seed, weights=params, sha256=digest(out),
+                                     input_sha256=input_digest(beat)))
                     print(f"take={take} beat={i}/{len(tuned)}", file=sys.stderr, flush=True)
             save(dest/"takes.json", dict(plan=plan, jobs=jobs))
         finally:
@@ -215,6 +290,8 @@ def assemble(folder, dest, choices=None, *, baseline=False, starts=None, end_ms=
             job = jobs.get(raw.name)
             require(job and raw.resolve()==raw and raw.is_file() and raw.stat().st_size <= 30000000
                     and job["sha256"]==digest(raw), "录音缺失或与原始清单不符")
+            if beat.get("readings") or "input_sha256" in job:
+                require(job.get("input_sha256") == input_digest(beat), "台词或读音改变，请重新生成对应录音")
             audio, stats = process(raw, beat, np)
             if starts is not None:
                 start = starts[index-1]*RATE//1000
@@ -229,6 +306,8 @@ def assemble(folder, dest, choices=None, *, baseline=False, starts=None, end_ms=
                              start_sample=current, end_sample=current+len(audio), take=take, seed=job["seed"],
                              weights=job["weights"], pause_ms=beat["pause_ms"], pace=beat["pace"],
                              gain_db=beat["gain_db"], **stats))
+            if beat.get("readings"):
+                rows[-1]["readings"] = beat["readings"]
             out.writeframes(np.rint(audio*32767).astype("<i2").tobytes())
             gap = 0 if starts is not None else beat["pause_ms"]*RATE//1000
             if starts is not None:
@@ -277,10 +356,10 @@ def main(argv=None):
     cli = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     sub = cli.add_subparsers(dest="action", required=True)
     sub.add_parser("locate", allow_abbrev=False)
-    for name in ("check","render","assemble"):
+    for name in ("check","suggest","render","assemble"):
         parser = sub.add_parser(name, allow_abbrev=False)
         parser.add_argument("source", type=Path)
-        if name!="check":
+        if name not in ("check","suggest"):
             parser.add_argument("--out", type=Path, required=True)
         if name=="render":
             parser.add_argument("--engine", type=Path, required=True)
@@ -298,6 +377,8 @@ def main(argv=None):
     if args.action=="assemble":
         return assemble(source, args.out.resolve(), args.pick, starts=args.starts_ms, end_ms=args.end_ms)
     plan=read(source)
+    if args.action=="suggest":
+        return suggest(plan)
     report=verify(plan)
     if args.action=="check":
         return report

@@ -85,6 +85,25 @@ class UpdateTests(unittest.TestCase):
     def test_restore_interrupted(self):self.exercise("crash")
     def test_change_after_staging(self):self.exercise("normal")
 
+    def test_only_local_proxy_settings_reach_the_download_process(self):
+        valid="http://127.0.0.1:9010/"
+        simulated=dict(HTTP_PROXY=valid,HTTPS_PROXY=valid,ALL_PROXY="other",GIT_CONFIG_GLOBAL="other")
+        with patch.dict(u.os.environ,simulated,clear=True),patch.object(u.subprocess,"run") as call:
+            call.return_value.returncode=0
+            u._call(self.base,"git","ls-remote")
+            env=call.call_args.kwargs["env"]
+            self.assertEqual([env["HTTPS_PROXY"],env["HTTP_PROXY"]],[valid,valid])
+            self.assertNotIn("ALL_PROXY",env)
+            self.assertEqual(env["GIT_CONFIG_GLOBAL"],u.os.devnull)
+            self.assertEqual(env["GIT_CONFIG_VALUE_0"],"")
+        for bad in ("http://127.0.0.1:65536","http://127.0.0.1:0","http://127.0.0.1:8118/extra",
+                    "http://127.0.0.1:8118?x","http://localhost.invalid:8118","http://@127.0.0.1:5",
+                    "http://127.0.0.1:33\n","https://127.0.0.1:1111","http://192.0.2.1:443"):
+            with patch.dict(u.os.environ,{"HTTPS_PROXY":bad},clear=True),patch.object(u.subprocess,"run") as call:
+                call.return_value.returncode=0
+                u._call(self.base,"git","ls-remote")
+                self.assertNotIn("HTTPS_PROXY",call.call_args.kwargs["env"])
+
     def test_no_downgrade(self):
         u.manage("enable",True)
         with patch.object(u,"_latest",return_value="0.0.1"):

@@ -57,6 +57,13 @@ def _call(directory, *args):
     allowed = {'APPDATA','LOCALAPPDATA','USERPROFILE','PATH','PATHEXT','PROGRAMFILES',
                'PROGRAMDATA','COMSPEC','TEMP','TMP','WINDIR','SYSTEMROOT','SYSTEMDRIVE'}
     env = {k:v for k,v in os.environ.items() if k.upper() in allowed}
+    # Some Windows installations access public GitHub through a local forwarder.
+    # Never forward credentials, arbitrary proxy URLs, git overrides or other ambient settings.
+    for key in ('HTTPS_PROXY','HTTP_PROXY'):
+        value = os.environ.get(key, '')
+        match = re.fullmatch(r'http://127[.]0[.]0[.]1:([1-9][0-9]{0,4})/?', value)
+        if match and int(match[1]) <= 65535:
+            env[key] = value
     env.update(CODEX_HOME=str(directory), CODEX_DISABLE_UPDATE_CHECK='1',
                GIT_TERMINAL_PROMPT='0', GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=os.devnull,
                GIT_CONFIG_COUNT='1', GIT_CONFIG_KEY_0='credential.helper', GIT_CONFIG_VALUE_0='')

@@ -17,7 +17,9 @@ spec = importlib.util.spec_from_file_location("voice_direction",CLI)
 voice = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(voice)
 MANUAL = APP/"skills/video-creative/references/voice-direction.md"
-PLAN = json.loads(re.search(r"(?s)json\n(\{.*?\n\})\n",MANUAL.read_text("utf8"))[1])
+EXAMPLES = [json.loads(raw) for raw in re.findall(r"(?s)```json\n(.*?)\n```",MANUAL.read_text("utf8"))]
+PLAN, = [obj for obj in EXAMPLES if "script" in obj]
+READINGS, = [obj["readings"] for obj in EXAMPLES if "readings" in obj]
 
 
 class VoiceDirection(unittest.TestCase):
@@ -93,6 +95,103 @@ class VoiceDirection(unittest.TestCase):
             self.assertEqual(voice.locate()["state"],"changed")
             adapter.unlink()
             self.assertEqual(voice.locate()["state"],"missing")
+
+    def marked(self):
+        line="他转身看车轮转了几圈。"
+        beat=dict(PLAN["beats"][0],text=line,readings=[
+            dict(at=1,word="转身",pinyin="ZHUAN3 SHEN1"),dict(at=6,word="转",pinyin="ZHUAN4")])
+        return dict(mode="steady",script=line,beats=[beat])
+
+    def test_only_requested_occurrences_change_for_speech_and_control(self):
+        plan=self.marked()
+        before=copy.deepcopy(plan)
+        self.assertEqual(plan["beats"][0]["readings"],READINGS)
+        self.assertEqual(voice.verify(plan)["reading_count"],2)
+        beat=plan["beats"][0]
+        expected="他ZHUAN3 SHEN1看车轮ZHUAN4了几圈。"
+        normal=voice.voice_args(beat,beat["vector"],"sample.wav","out.wav")
+        control=voice.voice_args(beat,None,"sample.wav","out.wav")
+        self.assertEqual(normal["text"],expected)
+        self.assertEqual(normal["text"],control["text"])
+        self.assertEqual(plan,before)
+        beat["readings"]=beat["readings"][1:]
+        self.assertEqual(voice.spoken(beat)[0],"他转身看车轮ZHUAN4了几圈。")
+
+    def test_mismatched_or_unsafe_readings_cannot_change_the_script(self):
+        for bad in (dict(at=True),dict(at=-1),dict(at=2),dict(word="转"),dict(word="车轮"),
+                    dict(pinyin="ZHUAN4"),dict(pinyin="ZHUAN3  SHEN1"),dict(pinyin="ZHUAN4 SHEN9"),
+                    dict(pinyin="zhuan3 SHEN1"),dict(pinyin="ZHUAN4 <break>"),dict(pinyin=""),
+                    dict(pinyin=None),dict(unrecognized="extra"),dict(at=1.0)):
+            plan=self.marked()
+            plan["beats"][0]["readings"][0].update(bad)
+            with self.assertRaises(voice.PlanError):voice.verify(plan)
+        plan=self.marked()
+        items=plan["beats"][0]["readings"]
+        for invalid in (items[::-1],items*2,[items[0],dict(at=2,word="身",pinyin="SHEN1")],
+                        [items[0]]*25,True,[None],"转",{},[{"word":"转身"}]):
+            plan["beats"][0]["readings"]=invalid
+            with self.assertRaises(voice.PlanError):voice.verify(plan)
+
+    def test_check_actual_tokenization_before_synthesis(self):
+        marked=self.marked()["beats"][0]
+        model=Mock()
+        model.normalizer.correct_pinyin.side_effect=lambda x:x
+        model.tokenizer.unk_token_id=0
+        model.tokenizer.convert_tokens_to_ids.side_effect=lambda tokens:list(range(1,len(tokens)+1))
+        tokens=["他","ZHUAN3","SHEN1","看","车","轮","ZHUAN4","了"]
+        model.tokenizer.tokenize.return_value=tokens
+        voice.verify_tokens(model,marked)
+        for invalid in [tokens[::-1],tokens[:-2],tokens+["ZHUAN3"],["Z","H","UAN","4"]]:
+            model.tokenizer.tokenize.return_value=invalid
+            with self.assertRaises(voice.PlanError):voice.verify_tokens(model,marked)
+        model.tokenizer.tokenize.return_value=tokens
+        model.tokenizer.unk_token_id=3
+        with self.assertRaises(voice.PlanError):voice.verify_tokens(model,marked)
+        voice.verify_tokens(None,PLAN["beats"][0])
+
+    def test_local_word_hints_only_report_matches_and_never_bind_them(self):
+        plan=self.marked()
+        before=copy.deepcopy(plan)
+        with patch.dict(os.environ,{"LOCALAPPDATA":str(self.root)}):
+            folder=voice.local_hint().parent
+            self.assertFalse(voice.suggest(plan)["configured"])
+            self.assertFalse(folder.exists())
+            folder.mkdir()
+            glossary=folder/"voice-readings.json"
+            voice.save(glossary,{"转身":"ZHUAN3 SHEN1","转":"ZHUAN4","树叶":"SHU4 YE4"})
+            src=self.root/"plan.json"
+            voice.save(src,plan)
+            report=voice.main(["suggest",str(src)])
+            self.assertEqual([x["at"] for x in report["matches"]],[1,1,6])
+            self.assertEqual(report["matches"][0]["word"],"转身")
+            self.assertNotIn("树叶",str(report))
+            self.assertEqual(voice.read(src),before)
+            self.assertEqual(voice.verify(plan)["reading_count"],2)
+            glossary.write_text('{"X":"bad"}',encoding="utf8")
+            with self.assertRaises(voice.PlanError):voice.suggest(plan)
+            self.assertEqual(voice.main(["check",str(src)])["reading_count"],2)
+
+    @unittest.skipUnless(importlib.util.find_spec("numpy") and shutil.which("ffmpeg"),"requires local audio dependencies")
+    def test_assemble_rejects_legacy_audio_with_new_reading_or_stale_tone(self):
+        self.fake_audio()
+        manifest=self.root/"takes.json"
+        data=voice.read(manifest)
+        beat=data["plan"]["beats"][0]
+        beat["readings"]=[dict(at=0,word=beat["text"][0],pinyin="LAI2")]
+        manifest.write_text(json.dumps(data),encoding="utf8")
+        with self.assertRaises(voice.PlanError):voice.assemble(self.root,self.root/"legacy")
+        data["jobs"][0]["input_sha256"]=voice.input_digest(beat)
+        manifest.write_text(json.dumps(data),encoding="utf8")
+        voice.assemble(self.root,self.root/"fresh")
+        row=voice.read(self.root/"fresh/timing.json")["beats"][0]
+        self.assertEqual(row["text"],PLAN["beats"][0]["text"])
+        self.assertEqual(row["readings"],beat["readings"])
+        beat["readings"][0]["pinyin"]="LAI4"
+        manifest.write_text(json.dumps(data),encoding="utf8")
+        with self.assertRaises(voice.PlanError):voice.assemble(self.root,self.root/"stale")
+        del beat["readings"]
+        manifest.write_text(json.dumps(data),encoding="utf8")
+        with self.assertRaises(voice.PlanError):voice.assemble(self.root,self.root/"removed")
 
     def fake_audio(self):
         import numpy as np
