@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "ae-creative": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/creative/server/dist/studio.js"
+      ],
+      "cwd": "${PLUGIN_ROOT}"
+    }
+  }
+}

@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.png binary
+plugins/ae-ad-studio/creative/knowledge/dist/patterns.bundle.json -text
+plugins/ae-ad-studio/creative/server/cli.mjs linguist-generated=true
+plugins/ae-ad-studio/creative/server/dist/studio.js linguist-generated=true

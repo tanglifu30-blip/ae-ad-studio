@@ -1,0 +1,852 @@
+{
+  "comps": [
+    {
+      "id": "pistol",
+      "name": "动作 · pistol",
+      "w": 48,
+      "h": 48,
+      "layers": [
+        {
+          "name": "部件 pistol",
+          "p": [
+            24,
+            24
+          ],
+          "shapes": [
+            {
+              "type": "rect",
+              "xy": [
+                0,
+                -8
+              ],
+              "size": [
+                8,
+                22
+              ],
+              "fill": "#82DDFF",
+              "radius": 0
+            },
+            {
+              "type": "rect",
+              "xy": [
+                0,
+                0
+              ],
+              "size": [
+                14,
+                7
+              ],
+              "fill": "#3A7392",
+              "radius": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "double",
+      "name": "动作 · double",
+      "w": 48,
+      "h": 48,
+      "layers": [
+        {
+          "name": "部件 double",
+          "p": [
+            24,
+            24
+          ],
+          "shapes": [
+            {
+              "type": "rect",
+              "xy": [
+                -10,
+                -8
+              ],
+              "size": [
+                8,
+                21
+              ],
+              "fill": "#FFB746",
+              "radius": 0
+            },
+            {
+              "type": "rect",
+              "xy": [
+                10,
+                -8
+              ],
+              "size": [
+                8,
+                21
+              ],
+              "fill": "#FFB746",
+              "radius": 0
+            },
+            {
+              "type": "rect",
+              "xy": [
+                0,
+                0
+              ],
+              "size": [
+                29,
+                8
+              ],
+              "fill": "#BD7648",
+              "radius": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dropIcon",
+      "name": "动作 · dropIcon",
+      "w": 48,
+      "h": 48,
+      "layers": [
+        {
+          "name": "部件 dropIcon",
+          "p": [
+            24,
+            24
+          ],
+          "shapes": [
+            {
+              "type": "rect",
+              "xy": [
+                0,
+                0
+              ],
+              "size": [
+                28,
+                18
+              ],
+              "fill": "#FFB746",
+              "radius": 0
+            },
+            {
+              "type": "rect",
+              "xy": [
+                0,
+                0
+              ],
+              "size": [
+                16,
+                7
+              ],
+              "fill": "#16232E",
+              "radius": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bolt",
+      "name": "动作 · bolt",
+      "w": 48,
+      "h": 48,
+      "layers": [
+        {
+          "name": "部件 bolt",
+          "p": [
+            24,
+            24
+          ],
+          "shapes": [
+            {
+              "type": "ellipse",
+              "xy": [
+                0,
+                0
+              ],
+              "size": [
+                10,
+                10
+              ],
+              "fill": "#82DDFF"
+            },
+            {
+              "type": "ellipse",
+              "xy": [
+                0,
+                0
+              ],
+              "size": [
+                4,
+                4
+              ],
+              "fill": "#FAFAFF"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "laser",
+      "name": "动作 · laser",
+      "w": 48,
+      "h": 48,
+      "layers": [
+        {
+          "name": "部件 laser",
+          "p": [
+            24,
+            24
+          ],
+          "shapes": [
+            {
+              "type": "rect",
+              "xy": [
+                0,
+                0
+              ],
+              "size": [
+                5,
+                15
+              ],
+              "fill": "#FFB746",
+              "radius": 0
+            },
+            {
+              "type": "rect",
+              "xy": [
+                0,
+                0
+              ],
+              "size": [
+                2,
+                11
+              ],
+              "fill": "#FFF8DD",
+              "radius": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "layers": [
+    {
+      "id": "back",
+      "name": "地面",
+      "shapes": [
+        {
+          "type": "rect",
+          "xy": [
+            0,
+            0
+          ],
+          "size": [
+            280,
+            390
+          ],
+          "fill": "#16232E",
+          "radius": 0
+        },
+        {
+          "type": "rect",
+          "xy": [
+            0,
+            0
+          ],
+          "size": [
+            162,
+            390
+          ],
+          "fill": "#203440",
+          "radius": 0
+        }
+      ]
+    },
+    {
+      "id": "unit",
+      "name": "角色",
+      "p": [
+        [
+          0,
+          111,
+          299
+        ],
+        [
+          47,
+          134,
+          299
+        ]
+      ],
+      "shapes": [
+        {
+          "type": "ellipse",
+          "xy": [
+            0,
+            0
+          ],
+          "size": [
+            32,
+            32
+          ],
+          "fill": "#26756E"
+        },
+        {
+          "type": "ellipse",
+          "xy": [
+            0,
+            0
+          ],
+          "size": [
+            20,
+            20
+          ],
+          "fill": "#71CDB8"
+        }
+      ]
+    },
+    {
+      "id": "small",
+      "name": "短枪",
+      "src": "pistol",
+      "parent": 1,
+      "p": [
+        0,
+        -9
+      ],
+      "f": 0,
+      "t": 16
+    },
+    {
+      "id": "large",
+      "name": "双管",
+      "src": "double",
+      "parent": 1,
+      "p": [
+        0,
+        -9
+      ],
+      "f": 16,
+      "t": 48
+    },
+    {
+      "id": "alpha",
+      "name": "左侧目标",
+      "p": [
+        [
+          0,
+          58,
+          83
+        ],
+        [
+          47,
+          85,
+          123
+        ]
+      ],
+      "shapes": [
+        {
+          "type": "ellipse",
+          "xy": [
+            0,
+            0
+          ],
+          "size": [
+            38,
+            38
+          ],
+          "fill": "#C85446"
+        },
+        {
+          "type": "ellipse",
+          "xy": [
+            0,
+            0
+          ],
+          "size": [
+            24,
+            24
+          ],
+          "fill": "#983C46"
+        }
+      ]
+    },
+    {
+      "id": "beta",
+      "name": "右侧目标",
+      "p": [
+        [
+          0,
+          187,
+          89
+        ],
+        [
+          47,
+          159,
+          124
+        ]
+      ],
+      "shapes": [
+        {
+          "type": "ellipse",
+          "xy": [
+            0,
+            0
+          ],
+          "size": [
+            34,
+            34
+          ],
+          "fill": "#C85446"
+        },
+        {
+          "type": "ellipse",
+          "xy": [
+            0,
+            0
+          ],
+          "size": [
+            20,
+            20
+          ],
+          "fill": "#983C46"
+        }
+      ]
+    },
+    {
+      "id": "crate",
+      "name": "道具箱",
+      "p": [
+        46,
+        188
+      ],
+      "shapes": [
+        {
+          "type": "rect",
+          "xy": [
+            0,
+            0
+          ],
+          "size": [
+            46,
+            36
+          ],
+          "fill": "#853B2B",
+          "radius": 0
+        }
+      ],
+      "t": 12
+    },
+    {
+      "id": "hot",
+      "name": "受击闪光",
+      "p": [
+        46,
+        188
+      ],
+      "shapes": [
+        {
+          "type": "rect",
+          "xy": [
+            0,
+            0
+          ],
+          "size": [
+            46,
+            36
+          ],
+          "fill": "#FFB746",
+          "radius": 0
+        }
+      ],
+      "f": 8,
+      "t": 10
+    },
+    {
+      "id": "icon",
+      "name": "悬浮图标",
+      "p": [
+        46,
+        153
+      ],
+      "src": "dropIcon",
+      "t": 12
+    },
+    {
+      "id": "hp0",
+      "name": "耐久 1",
+      "p": [
+        46,
+        188
+      ],
+      "text": "1",
+      "font_size": 19,
+      "t": 8
+    },
+    {
+      "id": "hp1",
+      "name": "耐久 0",
+      "p": [
+        46,
+        188
+      ],
+      "text": "0",
+      "font_size": 19,
+      "f": 8,
+      "t": 12
+    },
+    {
+      "id": "break",
+      "name": "破碎",
+      "p": [
+        46,
+        188
+      ],
+      "shapes": [
+        {
+          "type": "ellipse",
+          "xy": [
+            0,
+            0
+          ],
+          "size": [
+            36,
+            36
+          ],
+          "fill": "#F7CA66"
+        }
+      ],
+      "f": 12,
+      "t": 15,
+      "o": [
+        [
+          12,
+          85
+        ],
+        [
+          15,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "collect",
+      "name": "掉落",
+      "p": [
+        [
+          12,
+          46,
+          153
+        ],
+        [
+          15,
+          118,
+          290
+        ]
+      ],
+      "src": "dropIcon",
+      "f": 12,
+      "t": 16
+    }
+  ],
+  "camera": {
+    "id": "stage",
+    "p": [
+      [
+        0,
+        120,
+        180
+      ],
+      [
+        22,
+        116,
+        180
+      ],
+      [
+        47,
+        123,
+        181
+      ]
+    ]
+  },
+  "marks": [
+    [
+      0,
+      "初始武器"
+    ],
+    [
+      8,
+      "耐久归零"
+    ],
+    [
+      12,
+      "掉落"
+    ],
+    [
+      16,
+      "换装"
+    ],
+    [
+      26,
+      "同帧两次命中"
+    ]
+  ],
+  "hud": [
+    {
+      "id": "label",
+      "text": "01   /   02",
+      "font_size": 13,
+      "p": [
+        122,
+        22
+      ]
+    }
+  ],
+  "review": {
+    "combat": {
+      "weapons": {
+        "light": {
+          "held": "pistol",
+          "projectile": "bolt",
+          "muzzles": [
+            [
+              0,
+              -18
+            ]
+          ],
+          "cadence": [
+            10,
+            10
+          ],
+          "color": "#82DDFF",
+          "radius": 13
+        },
+        "dual": {
+          "held": "double",
+          "projectile": "laser",
+          "icon": "dropIcon",
+          "muzzles": [
+            [
+              -10,
+              -18
+            ],
+            [
+              10,
+              -18
+            ]
+          ],
+          "cadence": [
+            12,
+            12
+          ],
+          "color": "#FFB746",
+          "radius": 13
+        }
+      },
+      "tracks": [
+        {
+          "id": "lead",
+          "actor": [
+            "stage",
+            "unit"
+          ],
+          "start": 0,
+          "end": 48,
+          "states": [
+            {
+              "at": 0,
+              "weapon": "light",
+              "held": [
+                "stage",
+                "small"
+              ],
+              "offset": [
+                0,
+                -9
+              ],
+              "launches": [
+                2,
+                12
+              ]
+            },
+            {
+              "at": 16,
+              "weapon": "dual",
+              "held": [
+                "stage",
+                "large"
+              ],
+              "offset": [
+                0,
+                -9
+              ],
+              "launches": [
+                19,
+                31
+              ],
+              "cause": {
+                "counter": "box",
+                "path": [
+                  "stage"
+                ],
+                "snap_px": 12
+              }
+            }
+          ]
+        }
+      ],
+      "counters": [
+        {
+          "id": "box",
+          "comp": "world",
+          "values": [
+            [
+              0,
+              "hp0",
+              1
+            ],
+            [
+              8,
+              "hp1",
+              0
+            ]
+          ],
+          "end": 12,
+          "barrel": "crate",
+          "icon": "icon",
+          "icon_src": "dropIcon",
+          "prefix": "hp",
+          "flash": [
+            [
+              8,
+              10,
+              "hot"
+            ]
+          ],
+          "drop": "collect",
+          "weapon": "dual",
+          "break": "break"
+        }
+      ],
+      "volleys": [
+        {
+          "id": "one",
+          "track": "lead",
+          "weapon": "light",
+          "at": 2,
+          "space": [
+            "stage"
+          ],
+          "auto": [
+            {
+              "target": "alpha",
+              "arrive": 9,
+              "follow": 3,
+              "arc": 5,
+              "offset": [
+                0,
+                -2
+              ]
+            }
+          ]
+        },
+        {
+          "id": "two",
+          "track": "lead",
+          "weapon": "light",
+          "at": 12,
+          "space": [
+            "stage"
+          ],
+          "auto": [
+            {
+              "target": "beta",
+              "arrive": 18,
+              "follow": 3,
+              "arc": 5,
+              "offset": [
+                0,
+                -2
+              ]
+            }
+          ]
+        },
+        {
+          "id": "three",
+          "track": "lead",
+          "weapon": "dual",
+          "at": 19,
+          "space": [
+            "stage"
+          ],
+          "auto": [
+            {
+              "target": "alpha",
+              "arrive": 26,
+              "follow": 3,
+              "arc": 5,
+              "offset": [
+                0,
+                -2
+              ]
+            },
+            {
+              "target": "beta",
+              "arrive": 26,
+              "follow": 3,
+              "arc": 5,
+              "offset": [
+                0,
+                -2
+              ]
+            }
+          ]
+        },
+        {
+          "id": "four",
+          "track": "lead",
+          "weapon": "dual",
+          "at": 31,
+          "space": [
+            "stage"
+          ],
+          "auto": [
+            {
+              "target": "alpha",
+              "arrive": 39,
+              "follow": 3,
+              "arc": 5,
+              "offset": [
+                0,
+                -2
+              ]
+            },
+            {
+              "target": "beta",
+              "arrive": 40,
+              "follow": 3,
+              "arc": 5,
+              "offset": [
+                0,
+                -2
+              ]
+            }
+          ]
+        }
+      ],
+      "tolerance_px": 1,
+      "max_step_px": 54
+    },
+    "bookmarks": [
+      {
+        "label": "第一把武器",
+        "comp": "world",
+        "layer": "small",
+        "frame": 2
+      },
+      {
+        "label": "换装当帧",
+        "comp": "world",
+        "layer": "large",
+        "frame": 16
+      }
+    ]
+  }
+}

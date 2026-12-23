@@ -1,0 +1,72 @@
+name: 提出功能建议
+description: 说明想完成的任务、现有做法的限制和判断改进是否有效的方法。
+title: "[Feature] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **这是公开的 GitHub Issue。** 请先搜索相似问题，再主动提交。标题和正文只用脱敏文字，使用虚构数据或自制测试图形描述复现过程。
+        请勿上传客户素材、工程、截图、录屏、原始日志或配置文件。不要填写真实路径、私人链接、个人信息、账号、密钥或令牌。涉及安全漏洞或无法去敏时，请停止公开提交。
+  - type: dropdown
+    id: module
+    attributes:
+      label: 功能模块
+      description: 选择最先出现问题或最需要改进的环节。
+      multiple: false
+      options:
+        - 安装与环境
+        - 创意与分镜
+        - 素材与动作
+        - AE 工程
+        - 渲染与音频
+        - 审片与交付
+        - 其他
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 插件版本
+      description: 填实际使用的版本。可查插件管理页或安装包文件名。无法确认时填“未知”，并说明安装方式。
+      placeholder: "例如 0.7.0，使用发行版 ZIP"
+    validations:
+      required: true
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 使用场景与目标
+      description: 用一个虚构的最小任务说明谁需要完成什么工作，遇到这个场景的频率如何。
+      placeholder: 例如每周审两批短片，每批只需把有待修改的镜号交给剪辑师。
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: 当前做法与限制
+      description: 简述现在如何操作、卡在哪一步。若尚无可行做法，请写明缺少的能力。
+      placeholder: 例如逐镜抄录入点和修改意见，切换版本时容易把帧号与版本配错。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望的改进
+      description: 说明希望怎样操作，以及需要得到什么结果。每条建议聚焦一个改进。
+      placeholder: 例如在审片页选中待修改的镜头，导出带版本、镜号和入点的清单。
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 验收标准
+      description: 设计一个自己可以重复的最小测试，说明看到什么结果就能确认需求得到满足。
+      placeholder: 例如在 A 版的三镜样例里只选第 1 和第 3 镜，清单恰有两条记录，均标明 A 版，入点与审片页一致。
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: 公开前确认
+      options:
+        - label: 我已检查标题和正文，仅使用可公开的虚构示例或自制测试数据，未附原始日志、客户素材、账号或其他敏感信息。
+          required: true

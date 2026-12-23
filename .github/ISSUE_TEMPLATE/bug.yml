@@ -1,0 +1,75 @@
+name: 报告故障
+description: 安装失败、操作报错、工具无法运行或输出缺失。
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **这是公开的 GitHub Issue。** 请先搜索相似问题，再主动提交。标题和正文只用脱敏文字，使用虚构数据或自制测试图形描述复现过程。
+        请勿上传客户素材、工程、截图、录屏、原始日志或配置文件。不要填写真实路径、私人链接、个人信息、账号、密钥或令牌。涉及安全漏洞或无法去敏时，请停止公开提交。
+  - type: dropdown
+    id: module
+    attributes:
+      label: 功能模块
+      description: 选择最先出现问题或最需要改进的环节。
+      multiple: false
+      options:
+        - 安装与环境
+        - 创意与分镜
+        - 素材与动作
+        - AE 工程
+        - 渲染与音频
+        - 审片与交付
+        - 其他
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 插件版本
+      description: 填实际使用的版本。可查插件管理页或安装包文件名。无法确认时填“未知”，并说明安装方式。
+      placeholder: "例如 0.7.0，使用发行版 ZIP"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 运行环境
+      description: 仅填操作系统和相关软件版本。未涉及的软件可省略，不知道的版本可填“未知”。
+      placeholder: "例如 Windows 11，After Effects 25.4，FFmpeg 8"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 最小复现步骤
+      description: 从空目录或自制样例开始，按顺序写出输入、操作和触发条件。若只偶尔发生，说明尝试和失败次数。
+      placeholder: |
+        1. 创建一个空白测试工程。
+        2. 用两个纯色图层制作 5 秒、25 fps 的合成。
+        3. 打开图层索引，点击第二层。重复三次。
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果
+      description: 用自己的话描述失败位置和现象。可以写公开的错误编号，请勿粘贴报错原文、堆栈或原始日志。
+      placeholder: 例如三次都停留在第一层，第二层没有被选中。
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 验收标准
+      description: 说明应该出现的结果，以及你会如何用上述步骤验证修复。
+      placeholder: 例如点击第二层后，索引高亮第二层并跳到它的入点，重复三次结果一致。
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: 公开前确认
+      options:
+        - label: 我已检查标题和正文，仅使用可公开的虚构示例或自制测试数据，未附原始日志、客户素材、账号或其他敏感信息。
+          required: true

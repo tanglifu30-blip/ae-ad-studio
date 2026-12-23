@@ -1,0 +1,6 @@
+interface:
+  display_name: "AE Ad Studio"
+  short_description: "在本机衔接创意分镜、原生 AE 动画和多版视频逐帧对照"
+  default_prompt: "使用 $ae-ad-studio 在本机核对参考片与素材，通过创意 MCP 设计开头，在独立副本制作可编辑 AE 工程，逐帧复核画面、声音和受保护区域。"
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' file:; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'">
+<title>@@TITLE@@ · 开场对照与图层索引</title>
+<style>
+*{box-sizing:border-box} :root{--bg:#101317;--text:#eef2f4;--fg:#b0bbc6;--muted:#93a1ae;--line:#2c343d;--panel:#181e24;--key:#78e2c6;--deep:#172b28;--num:Consolas,"SFMono-Regular",monospace}
+body{font:14px/1.55 "Microsoft YaHei UI","PingFang SC",sans-serif;margin:0;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:var(--key)}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer;border:1px solid transparent;background:none}button,a,select{transition:color .12s,background-color .12s,border-color .12s}button{padding:5px 9px;border-radius:6px}button:hover,select:hover{background:#29323a;color:white}a:hover{color:#c9fdec}button[aria-pressed=true],.on{color:var(--key);background:#203735}button:disabled{cursor:default;opacity:.5}button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible,video:focus-visible{outline:2px solid var(--key);outline-offset:2px}
+[hidden]{display:none!important}h1,h2,h3,p{margin:0}header,.flex,.nav,.row,.tools,.modes,.brand,.controls,.stamp{display:flex;align-items:center}
+.shell{max-width:1480px;margin:auto;padding:0 clamp(20px,3vw,52px)}
+header{justify-content:space-between;gap:16px;min-height:70px;border-bottom:1px solid var(--line);flex-wrap:wrap;padding:10px 0}
+h1{font-size:21px;letter-spacing:1px;white-space:nowrap}.brand{gap:13px}.brand svg{flex-shrink:0;color:var(--key)}.brand span{color:var(--muted);white-space:nowrap}.version{font:13px var(--num);color:#82909c}
+.nav{gap:24px}.nav a{color:var(--fg);font-size:13px}.nav a:hover{color:white}.nav .download{display:inline-flex;align-items:center;gap:9px;background:var(--key);padding:8px 13px;border-radius:6px;color:#0b3027;font-weight:700}.nav .download:hover{background:#98edd6;color:#102621}
+main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(358px,1fr);gap:clamp(20px,3.1vw,52px);margin:22px auto 0;max-width:min(100%,calc((100vh - 222px)*1.05 + 582px))}
+.column{min-width:0}.viewer{align-self:start}.screen{background:#07090b;border-radius:8px;overflow:hidden;display:flex;justify-content:center;align-items:center;position:relative;height:min(65.5vh,52vw,850px);min-height:390px}
+video{display:block;height:100%;width:100%;object-fit:contain;cursor:pointer}
+button svg,.nav svg{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}.icon{display:flex;gap:7px;align-items:center;justify-content:center}.primary{width:42px;height:36px;background:var(--key);color:#0a2a23;border:none;border-radius:7px}.primary:hover{background:#a9f2da;color:#14352d}.primary svg{fill:currentColor}
+#warning{position:absolute;inset:35% 10% auto;background:#271d1d;color:#ffc5b9;line-height:1.8;padding:18px;border-radius:6px}
+.row{justify-content:space-between;gap:12px}.tools{gap:5px}.tools>button:not(.primary){padding:7px}.tools>select,select{background:#181f26;border-radius:6px;padding:4px;border:1px solid var(--line);font-size:13px}
+.controls{gap:6px;flex-wrap:wrap;justify-content:space-between}.stamp{gap:10px;color:var(--fg);font:13px var(--num);font-variant-numeric:tabular-nums}.stamp b{color:var(--key);font-size:14px}
+.seek{position:relative;margin:11px 0 10px;display:flex;height:20px;align-items:center}
+#timeline{cursor:pointer;appearance:none;height:5px;border-radius:5px;background:linear-gradient(90deg,var(--key) var(--pos,0%),#35404c var(--pos,0%));width:100%;margin:0}
+#timeline::-webkit-slider-thumb{appearance:none;background:#d3f7ed;width:13px;height:13px;border-radius:50%;border:2px solid #4bbd9c}
+.ticks{position:absolute;inset:0 6px;pointer-events:none}.ticks i{background:#fff9;position:absolute;top:6px;height:8px;width:1px}
+.sub{color:var(--muted);font-size:12px}.hotkeys{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;color:var(--muted);font-size:12px}kbd{padding:1px 5px;border-radius:4px;background:#272e36;font:12px var(--num);color:#c5ced7;margin:0 2px}
+.sidebar{min-width:0;display:flex;flex-direction:column;gap:16px}
+.tabs{gap:25px;border-bottom:1px solid var(--line);display:flex;align-items:center}.tabs button{border:0;border-bottom:2px solid transparent;color:var(--muted);border-radius:0;padding:2px 0 12px;font-size:16px;background:none;font-weight:600}.tabs button[aria-pressed=true]{color:var(--text);border-bottom-color:var(--key)}.tabs small{color:var(--muted);font-family:var(--num);font-weight:400;margin-left:5px}
+.flex{gap:10px}.modes{background:#080c10;border:1px solid var(--line);padding:3px;border-radius:7px}.modes button{font-size:13px;min-width:71px;padding:4px 9px;color:var(--muted)}.modes button[aria-pressed=true]{background:#2a333b;color:#f6f9fb}.soft{border:1px solid #334048;color:var(--fg);white-space:nowrap}.soft[aria-pressed=true]{color:var(--key);border-color:#38625c}
+#choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:14px 0 17px}
+.card{position:relative;padding:0;border:1px solid var(--line);background:var(--panel);border-radius:8px;overflow:hidden;text-align:left}
+.card img{display:block;width:100%;object-fit:cover;height:clamp(92px,15.6vh,171px);opacity:.79}
+.card:hover img,.card[aria-pressed=true] img{opacity:1}.card span{display:flex;align-items:center;gap:7px;padding:8px 9px;font-size:14px;white-space:nowrap}
+.card b{font:700 15px var(--num);color:var(--key)}.card[aria-pressed=true]{border-color:var(--key);background:#19332e;color:#d8fff3;box-shadow:0 0 0 1px var(--key)}
+#reel{display:flex;gap:7px;align-items:center;font-size:13px;padding:5px 12px}
+#notes h2{font-size:19px}#notes .note{color:#c3ccd7;line-height:1.7;font-size:14px;margin:7px 0 12px;min-height:46px}
+#marks{display:flex;flex-wrap:wrap;gap:7px}#marks button{display:flex;align-items:center;gap:7px;background:#181e24;color:#cdd5dc;border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:13px}
+#marks button span{font:13px var(--num);color:var(--muted)}#marks button:hover{border-color:#617581}
+#marks button[aria-pressed=true]{background:#1b302d;border-color:#345b53;color:var(--key)}#marks button[aria-pressed=true] span{color:inherit}
+#tip{border-top:1px solid var(--line);margin-top:18px;padding-top:13px}#tip h3{color:#dde7ef;font-size:14px}#tip p{font-size:13px;line-height:1.75;color:#a9b4c1;margin-top:5px}
+#tip button{padding:1px 0;font-size:13px;color:var(--key);background:none}
+#layers{min-width:0}#layers .filters{display:grid;grid-template-columns:1fr 120px;gap:8px;margin:9px 0}#layers input[type=search],#comps{background:#10161c;border:1px solid #3b4652;border-radius:6px;min-width:0;padding:8px;outline-offset:0}#comps{width:100%;padding:7px 6px}
+#layers label{cursor:pointer;font-size:13px;color:#cdd6df}#layers input[type=checkbox]{accent-color:var(--key);vertical-align:-1px;margin:0 6px 0 0}
+#matches{max-height:min(48vh,650px);min-height:140px;overflow:auto;scrollbar-width:thin;scrollbar-color:#36414c transparent;border-top:1px solid var(--line);margin-top:8px}.result{display:block;width:100%;text-align:left;white-space:normal;border-radius:0;border-bottom:1px solid var(--line);padding:9px 8px}.result>div{font-size:13px;color:#bac7d2;overflow-wrap:anywhere}.result strong{color:#e4ecf2;font-size:14px;font-weight:600}.result b,.result em{font:13px var(--num);color:var(--key)}.result em{float:right;color:#b5c4d4}.result small{display:block;color:var(--muted);font-size:12px;overflow-wrap:anywhere}.result:hover{background:#182225}.result.picked{border-left:3px solid var(--key);background:#172b29}.type-info{color:var(--muted);font-size:12px;margin-top:8px}
+footer{border-top:1px solid var(--line);padding:13px 0 20px;max-width:1440px;margin:23px auto 0;display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:12px;gap:9px;flex-wrap:wrap}
+@media(max-height:790px)and (min-width:921px){header{min-height:59px}main{margin-top:16px}.screen{height:calc(100vh - 240px)}#choices{margin:11px 0 12px}.sidebar{gap:12px}#tip{margin-top:13px;padding-top:11px}.hotkeys{margin-top:10px}footer{margin-top:17px}}
+@media(max-width:1090px){main{gap:21px;grid-template-columns:minmax(0,1.3fr) minmax(338px,1fr)}.shell{padding:0 21px}.card span{font-size:13px}.nav{gap:14px}.version{display:none}.stamp{gap:5px}.controls{gap:5px}.controls .tools{gap:2px}.screen{height:min(61vh,50vw)}}
+@media(max-width:920px){.shell{max-width:730px;padding:0 16px}.nav a:not(.download){display:none}.brand{gap:8px}.nav{gap:9px}header{min-height:59px}main{grid-template-columns:1fr;margin-top:15px}.screen{height:min(57vh,89vw);min-height:280px}.sidebar{gap:11px}.hotkeys{display:none}#matches{max-height:57vh}.card img{height:clamp(90px,26vw,180px)}}
+@media(max-width:530px){.shell{padding:0 12px}h1{font-size:18px}.brand>span{display:none}.nav .download{padding:7px 10px;font-size:12px}.tools{gap:2px}.tools>button:not(.primary){padding:6px}.stamp{font-size:12px;margin-left:auto}.stamp #time{display:none}.primary{width:34px;height:32px}#loop{font-size:12px}.card span{padding:7px 6px;gap:5px;font-size:12px}#choices{gap:7px}footer{font-size:11px}}
+</style></head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="playI" viewBox="0 0 24 24"><path d="M6 4 20 12 6 20Z"/></symbol>
+<symbol id="pauseI" viewBox="0 0 24 24"><path d="M6 4H9V20H6ZM15 4H18V20H15Z"/></symbol>
+<symbol id="prevI" viewBox="0 0 24 24"><path d="M5 5V19M19 5 9 12 19 19Z"/></symbol>
+<symbol id="nextI" viewBox="0 0 24 24"><path d="M19 5V19M5 5 15 12 5 19Z"/></symbol>
+<symbol id="muteI" viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3ZM16 9 22 15M22 9 16 15"/></symbol>
+<symbol id="soundI" viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3ZM16 8Q20 12 16 16M19 5Q26 12 19 19"/></symbol>
+<symbol id="expandI" viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/></symbol>
+<symbol id="downloadI" viewBox="0 0 24 24"><path d="M12 3V16M6 10L12 16 18 10M4 16V21H20V16"/></symbol>
+<symbol id="reelI" viewBox="0 0 24 24"><path d="M3 4H21V20H3ZM7 4V20M17 4V20M3 9H7M3 15H7M17 9H21M17 15H21M11 10V14L14 12Z"/></symbol>
+</defs></svg>
+<div class="shell">
+<header>
+ <div class="brand"><svg width="26" height="27" viewBox="0 0 26 27" aria-hidden="true"><path fill="#7ee2c6" d="M12 1 1 13 12 25 15 22 7 13 15 4Z"/><path fill="#eef5fc" d="M13 13 19 6 25 13 19 20Z"/></svg><h1>@@TITLE@@</h1><span> /　开场审片</span><span class="version" id="ver"></span></div>
+ <nav class="nav"><a id="mp4">当前视频 ↗</a><a id="aep">打开 AEP</a><a id="zip" class="download" download><svg><use href="#downloadI"/></svg>AE 工程包</a></nav>
+</header>
+<main>
+ <section class="column viewer" aria-label="影片">
+  <div class="screen">
+   <video id="v" playsinline preload="auto" tabindex="0" aria-label="单击播放或暂停"></video>
+   <div id="warning" role="alert" hidden>无法播放。请把审片页和「成片」「对照」两个文件夹放在一起，用 Edge 或 Chrome 打开。也可从「当前视频」直接查看。</div>
+  </div>
+  <div class="seek"><div id="ticks" class="ticks"></div><input type="range" min="0" max="224" step="1" id="timeline" aria-label="视频进度"></div>
+  <div class="controls">
+   <div class="tools">
+    <button id="play" class="icon primary" aria-label="播放" title="播放或暂停 · 空格"><svg><use href="#playI"/></svg></button>
+    <button id="prev" class="icon" aria-label="上一帧" title="上一帧 · ←"><svg><use href="#prevI"/></svg></button>
+    <button id="next" class="icon" aria-label="下一帧" title="下一帧 · →"><svg><use href="#nextI"/></svg></button>
+    <button id="sound" class="icon" aria-label="静音" title="静音或开声"><svg><use href="#soundI"/></svg></button>
+    <select id="speed" aria-label="播放倍速"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option selected value="1">1×</option><option value="1.5">1.5×</option></select>
+   </div>
+   <div class="stamp"><b id="frame"></b><span id="time"></span></div>
+   <div class="tools">
+    <button id="loop" class="soft" aria-pressed="false">循环连看</button>
+    <button class="icon" id="expand" aria-label="全屏" title="全屏观看"><svg><use href="#expandI"/></svg></button>
+   </div>
+  </div>
+  <div class="hotkeys"><span><kbd>←</kbd><kbd>→</kbd>逐帧　<kbd>空格</kbd>播放　<kbd>1</kbd><kbd>2</kbd><kbd>3</kbd>同帧换版</span><span id="stat"></span></div>
+ </section>
+ <aside class="column sidebar">
+  <nav class="tabs"><button aria-pressed="true" id="showNotes">开场版本</button><button aria-pressed="false" id="showLayers">图层索引 <small id="count"></small></button></nav>
+  <div id="notes">
+   <div class="row">
+    <button id="reel" class="soft" aria-pressed="true"><svg><use href="#reelI"/></svg>三版连看</button>
+    <div class="modes"><button id="pair" aria-pressed="true">左右对照</button><button id="clean" aria-pressed="false">仅看成片</button></div>
+   </div>
+   <div id="choices"></div>
+   <div class="row"><h2 id="heading"></h2><span class="sub" id="duration"></span></div>
+   <p class="note" id="note"></p>
+   <div id="marks"></div>
+   <div id="tip"><div class="row"><h3 id="how">在 AE 中编辑</h3><button id="lookup">查看对应图层 ↗</button></div><p id="edit"></p></div>
+  </div>
+  <div id="layers" hidden>
+   <div class="row"><h2 style="font-size:16px" id="layersTitle"></h2><button id="reset" class="soft">清除筛选</button></div>
+   <div class="filters"><input type="search" id="find" placeholder="按图层名、合成名或文字检索" aria-label="搜索图层"><select id="type" aria-label="类型"><option value="">全部类型</option></select></div>
+   <select id="comps" aria-label="合成"><option value="">所有合成</option></select>
+   <div class="row" style="margin:10px 0"><div class="flex"><label><input type="checkbox" id="newOnly">新增图层</label><label><input type="checkbox" id="at">当前帧</label></div><span class="sub" id="resultN"></span></div>
+   <div id="matches"></div>
+   <p class="type-info" id="hint">点击结果定位入点。层号与 AE 面板从上到下一致。时间范围按合成出入点计算，实际显示还受透明度、遮罩与遮挡影响。</p>
+  </div>
+ </aside>
+</main>
+<footer><span id="foot"></span><span id="guard"></span></footer>
+</div>
+<script type="application/json" id="data">@@DATA@@</script><script>
+
+"use strict";
+const $=id=>document.getElementById(id), data=JSON.parse($('data').textContent), list=data.variants, v=$('v'), slider=$('timeline'), fps=data.fps;
+let current=0,which=-1,loaded=false,group=0,view='pair',loop=false,idx=false,lastFrame=-1,lastActive=-1,pending=0,wantsPlay=false,serial=0,chosen=null;
+const panel=Object.fromEntries(data.comps.map(x=>[x.id,x]));
+const num=f=>'F'+String(f).padStart(3,'0'), seconds=f=>(f/fps).toFixed(2)+'s';
+const total=()=>which===-1?list.length*data.k:data.n;
+const local=()=>which===-1?current%data.k:current;
+const focus=()=>which===-1?Math.min(list.length-1,Math.floor(current/data.k)):which;
+const key=()=>which===-1?'0':list[which].code;
+const press=(id,q)=>$(id).setAttribute('aria-pressed',q?'true':'false');
+function make(tag,text,cls){const a=document.createElement(tag);if(text!==null)a.textContent=text;if(cls)a.className=cls;return a}
+function img(id,n){$(id).querySelector('use').setAttribute('href','#'+n+'I')}
+function goToTab(show){idx=show;press('showLayers',idx);press('showNotes',!idx);$('notes').hidden=idx;$('layers').hidden=!idx;if(idx)filter(true)}
+function updateDetails(){
+ const t=list[group]; document.querySelectorAll('.card').forEach((x,j)=>x.setAttribute('aria-pressed',j===group?'true':'false'));
+ $('heading').textContent=t.code+'　'+t.label;$('note').textContent=t.note;$('edit').textContent=t.edit;
+ $('duration').textContent=which===-1?'第 '+(group+1)+' 段 / 共 '+list.length+' 段':t.name+' · '+seconds(data.n);
+ $('layersTitle').textContent=(which===-1?'开头连看':t.label)+' · '+num(current);
+ $('marks').replaceChildren();
+ t.marks.forEach(([x,s])=>{
+    const b=make('button',null);b.dataset.f=x;b.append(make('span',num(x)),document.createTextNode(s));
+    b.onclick=()=>{if(which===-1&&x>=data.k)switchTo(group,'pair',x,false);else seek(x+(which===-1?group*data.k:0),false)};
+    $('marks').append(b);
+ });
+ lastActive=-1;
+}
+function reflect(f,force){
+ f=Math.max(0,Math.min(total()-1,Math.floor(f)));
+ if(!force && f===current)return;
+ current=f;slider.value=f;slider.style.setProperty('--pos',100*f/(total()-1)+'%');
+ if(group!==focus()||force){group=focus();updateDetails()}
+ $('frame').textContent=num(current)+' / '+(total()-1);
+ $('time').textContent=seconds(current)+' / '+seconds(total());
+ $('layersTitle').textContent=(which===-1?'开头连看':list[group].label)+' · '+num(current);
+ $('stat').textContent=which===-1?list[group].label+' · 本段 '+num(local()):local()<data.join?'独立开头':'与原版同步';
+ const beat=list[group].marks.filter(x=>x[0]<=local()).slice(-1)[0];
+ if(beat&&beat[0]!==lastActive){lastActive=beat[0];Array.from($('marks').children).forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.f===lastActive)))}
+ if(idx&&($('at').checked||force))filter(false);
+}
+function seek(f,resume=false){
+ const target=Math.max(0,Math.min(total()-1,Math.round(f)));
+ if(target>=data.k && which!==-1 && loop && !resume){loop=false;press('loop',false)}
+ if(!resume)v.pause();
+ pending=target;wantsPlay=resume;reflect(target);
+ if(loaded) {v.currentTime=(target+.06)/fps;if(resume)play()}
+}
+function play(){
+ if(!loaded){wantsPlay=true;return}
+ if(v.ended||current>=total()-1){v.currentTime=0;reflect(0)}
+ if(loop&&which!==-1&&current>=data.k){v.currentTime=0;reflect(0)}
+ v.playbackRate=Number($('speed').value);
+ const p=v.play();if(p)p.catch(()=>{});
+}
+function toggle(){if(v.paused)play();else v.pause()}
+function switchTo(index,mode,f,resume){
+ const nonce=++serial;
+ v.pause();loaded=false;which=index;view=index===-1?'pair':mode;
+ const path=index===-1?data.reel:list[index][mode];
+ pending=Math.max(0,Math.min(total()-1,f));wantsPlay=!!resume;
+ $('warning').hidden=true;slider.max=total()-1;$('mp4').href=path;
+ $('loop').textContent=index===-1?'循环连看':'循环开头';
+ press('reel',index===-1);press('pair',view==='pair');press('clean',view==='clean');
+ const marks=index===-1?list.slice(1).map((s,i)=>(i+1)*data.k):[data.join,data.k];
+ $('ticks').replaceChildren(); for(const z of marks){const q=make('i');q.style.left=100*z/(total()-1)+'%';$('ticks').append(q)}
+ reflect(pending,true);
+ v.onloadedmetadata=()=>{
+  if(nonce!==serial)return;
+  loaded=true;v.playbackRate=Number($('speed').value);
+  if(pending>0)v.currentTime=(pending+.06)/fps;
+  if(wantsPlay)play()
+ };
+ v.src=path;v.load();
+}
+function toVersion(j){if(j<0||j>=list.length)return;switchTo(j,view,local(),!v.paused)}
+function tick(){
+ if(loaded&&!v.paused&&!v.seeking){
+   const f=Math.floor(v.currentTime*fps+0.0001);
+   if(loop&&which!==-1&&f>=data.k){v.currentTime=0;reflect(0)}else reflect(f)
+ }
+ requestAnimationFrame(tick)
+}
+function monitor(){
+ if(!loaded||v.seeking)return;
+ reflect(Math.floor(v.currentTime*fps+.0001));
+}
+v.addEventListener('ended',()=>{if(loop){seek(0,true)}else reflect(total()-1)});
+v.addEventListener('seeked',monitor);
+v.addEventListener('pause',()=>{img('play','play');$('play').setAttribute('aria-label','播放');if(!v.seeking)monitor()});
+v.addEventListener('play',()=>{img('play','pause');$('play').setAttribute('aria-label','暂停')});
+v.addEventListener('error',()=>{$('warning').hidden=false});
+$('play').onclick=v.onclick=toggle;
+$('prev').onclick=()=>seek(current-1);$('next').onclick=()=>seek(current+1);
+slider.oninput=()=>seek(+slider.value);
+$('loop').onclick=()=>{loop=!loop;press('loop',loop);if(loop&&which!==-1 && current>=data.k)seek(0,!v.paused)};
+$('speed').onchange=()=>{v.playbackRate=+$('speed').value};
+$('sound').onclick=()=>{v.muted=!v.muted;img('sound',v.muted?'mute':'sound');$('sound').setAttribute('aria-label',v.muted?'开声':'静音')};
+$('expand').onclick=async()=>{try{if(!document.fullscreenElement)await v.requestFullscreen();else await document.exitFullscreen()}catch(_){window.open($('mp4').href,'_blank','noopener')}};
+$('reel').onclick=()=>switchTo(-1,'pair',0,!v.paused);
+$('clean').onclick=()=>switchTo(group,'clean',local(),!v.paused);
+$('pair').onclick=()=>switchTo(group,'pair',local(),!v.paused);
+$('showNotes').onclick=()=>goToTab(false);$('showLayers').onclick=()=>goToTab(true);
+for(const [i,a]of list.entries()){
+ const b=make('button',null,'card');b.id='choice'+a.code;
+ const pic=make('img');pic.src=a.poster;pic.alt='';pic.style.objectPosition=['50% 39%','50% 44%','50% 60%'][i]||'50%';
+ const caption=make('span');caption.append(make('b',a.code),document.createTextNode(a.label));
+ b.append(pic,caption);b.title='从头查看 '+a.label+'，同帧切换请按 '+(i+1);b.onclick=()=>switchTo(i,view,0,!v.paused);$('choices').append(b);
+}
+function reset(){
+ $('find').value='';$('type').value='';$('comps').value='';$('at').checked=false;$('newOnly').checked=false;chosen=null;
+}
+const all=data.layers.map((t,i)=>({id:i,c:panel[t[0]],n:t[1],name:t[2],kind:t[3],txt:t[4],info:t[5],a:t[6],b:t[7],when:t[8],src:t[9],
+ hay:[panel[t[0]].name,t[0],t[2],t[4],t[5],t[9],'#'+t[1]].join(' ').toLocaleLowerCase()}));
+for(const value of new Set(all.map(x=>x.kind)))$('type').add(new Option(value,value));
+for(const c of data.comps)$('comps').add(new Option(c.name+'  ·  '+c.total,c.id));
+function includes(a,f){if(!a)return false;for(let q=0;q<a.length;q+=2)if(a[q]<=f&&a[q+1]>=f)return true;return false}
+let batch=[],used=0;
+function drawMore(){
+ const active=key();const box=$('matches');
+ const buf=document.createDocumentFragment();
+ for(const x of batch.slice(used,used+40)){
+    used++;const w=x.when[active]||Object.values(x.when)[0];const b=make('button',null,'result'+(chosen===x.id?' picked':''));
+    b.dataset.cid=x.c.id;b.dataset.layer=x.n;
+    b.append(make('b','#'+x.n+'  '),make('strong',x.name));
+    b.append(make('div',x.c.name+'  /  '+x.kind));
+    b.append(make('small',[x.info,x.txt||x.src].filter(Boolean).join(' · ')));
+    b.append(make('small','合成内 '+num(x.a)+' – '+num(x.b)+(w?'   ·   '+(x.when[active]?'本片':'其他版本')+' '+num(w[0]):'   ·   无有效出入点')));
+    b.onclick=()=>{
+       chosen=x.id;let k=active;
+       if(!x.when[k])k=Object.keys(x.when).find(t=>t!=='0')||'0';
+       const r=x.when[k];if(!r)return;
+       if(k!==active)switchTo(k==='0'?-1:list.findIndex(t=>t.code===k),view,r[0],false);
+       else seek(r[0],false);
+       for(const other of box.querySelectorAll('.picked'))other.classList.remove('picked');b.classList.add('picked');
+       $('hint').textContent=x.c.name+'　/　#'+x.n+' '+x.name+'　·　'+x.kind+'　'+(x.info||'');
+    };
+    buf.append(b);
+ }
+ box.append(buf)
+}
+function filter(resetScroll){
+ const q=$('find').value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean),type=$('type').value,comp=$('comps').value,at=$('at').checked,n=$('newOnly').checked,mode=key();
+ const res=all.filter(x=>(!type||x.kind===type)&&(!comp||x.c.id===comp)&&(!n||!x.c.old)&&(!at||includes(x.when[mode],current))&&q.every(s=>x.hay.includes(s)));
+ const box=$('matches'),off=resetScroll?0:box.scrollTop;
+ batch=res; used=0;box.replaceChildren();$('resultN').textContent=res.length+' 层';
+ if(!res.length)box.append(make('p','没有匹配图层，试试清除筛选。','type-info'));
+ else drawMore();box.scrollTop=off
+}
+$('matches').onscroll=()=>{const p=$('matches');if(used<batch.length&&p.scrollHeight-p.scrollTop-p.clientHeight<180)drawMore()};
+for(const id of ['find','comps','type','at','newOnly'])$(id).oninput=()=>filter(true);
+$('reset').onclick=()=>{reset();filter(true)};
+$('lookup').onclick=()=>{v.pause();reset();if(which===-1)switchTo(group,'pair',local(),false);$('newOnly').checked=true;$('at').checked=true;goToTab(true)};
+document.addEventListener('keydown',e=>{
+ if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.altKey||e.metaKey||e.ctrlKey)return;
+ if(e.code==='Space'){e.preventDefault();toggle()}
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();seek(current+(e.key==='ArrowLeft'?-1:1))}
+ if(/^[1-9]$/.test(e.key))toVersion(+e.key-1);
+ if(e.key==='0')switchTo(-1,'pair',0,false);
+ if(e.key==='Escape'&&idx)goToTab(false)
+});
+$('count').textContent=data.layers.length.toLocaleString('en-US');
+$('zip').href=data.archive;$('aep').href=data.aep;
+$('ver').textContent='V'+data.release;
+$('reel').lastChild.nodeValue=list.length+' 版连看 · '+Number((list.length*data.k/fps).toFixed(2))+'s';
+$('foot').textContent='AE '+data.comps.length+' 个合成　/　'+data.layers.length.toLocaleString('en-US')+' 个图层　/　'+fps.toFixed(3).replace(/\.?0+$/,'')+' fps';
+$('guard').textContent='开头 '+data.k+' 帧　·　第 '+data.join+' 帧接回原版　·　原声整轨保留';
+switchTo(-1,'pair',0,false);
+if(location.hash==='#layers')goToTab(true);
+requestAnimationFrame(tick)
+</script></body></html>

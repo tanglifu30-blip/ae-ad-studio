@@ -1,0 +1,2077 @@
+[
+  {
+    "id": "celebrity-endorsement",
+    "name": "明星代言加台词梗",
+    "category": "明星代言",
+    "genres": [
+      "MMO",
+      "SLG",
+      "传奇"
+    ],
+    "audience": "与明星粉丝画像重合的玩家",
+    "core_motivation": [
+      "信任",
+      "怀旧",
+      "好奇"
+    ],
+    "hook": {
+      "window_seconds": 3,
+      "visual": "明星正脸出镜，或者和游戏角色同框",
+      "voiceover": "明星本人说一句有记忆点的台词，可以玩他本人的梗",
+      "caption": "明星名字加台词",
+      "templates": [
+        "「{明星经典台词改编}」",
+        "{明星}都在玩的{品类}",
+        "和{明星}一起{游戏目标}"
+      ]
+    },
+    "flow": {
+      "hook": "明星正脸加一句台词梗",
+      "conflict": "往往很弱，主要靠知名度抢停留",
+      "decision": "基本没有",
+      "feedback": "明星和游戏场景同框",
+      "reward": "明星光环加玩法亮点",
+      "escalation": "可以叠加多位明星或连续的台词梗",
+      "conversion": "明星喊一句召唤语，结尾必须切到真实游戏画面，不能只放 LOGO"
+    },
+    "structure": [
+      {
+        "phase": "钩子",
+        "start": 0,
+        "end": 3,
+        "content": "明星出镜加梗"
+      },
+      {
+        "phase": "联动",
+        "start": 3,
+        "end": 12,
+        "content": "明星和游戏场景结合，演示一到两个特色"
+      },
+      {
+        "phase": "卖点",
+        "start": 12,
+        "end": 20,
+        "content": "游戏画面加明星画外音讲卖点"
+      },
+      {
+        "phase": "转化",
+        "start": 20,
+        "end": 25,
+        "content": "明星召唤语，接下载引导"
+      }
+    ],
+    "duration_seconds": {
+      "min": 15,
+      "max": 60
+    },
+    "production": {
+      "forms": [
+        "明星",
+        "游戏录屏",
+        "3D/CG"
+      ],
+      "cost": "高",
+      "notes": "一次拍摄要多拍不同台词，供后期批量剪出变体"
+    },
+    "variation_knobs": [
+      "台词梗",
+      "明星和游戏的结合方式",
+      "剪辑长短"
+    ],
+    "risks": [
+      {
+        "type": "代言人",
+        "level": "高",
+        "description": "代言人责任：要实际使用过产品，不能做虚假推荐 （法务复核项）",
+        "mitigation": "合同里写明试玩安排和台词审核流程"
+      },
+      {
+        "type": "肖像版权",
+        "level": "高",
+        "description": "授权范围、期限、投放渠道超出合同；用 AI 换脸或合成明星声音",
+        "mitigation": "素材生成前核对授权范围；工具禁止生成用 AI 合成明星形象的方案"
+      }
+    ],
+    "fatigue_notes": "DataEye（2022）认为明星、主播出镜对买量的效果「仍需观察」。更适合做声量，配一条讲玩法的素材负责转化；明星出负面要能马上下架",
+    "examples": [
+      {
+        "summary": "实力派演员用自己的经典角色台词开场，转到游戏里率军攻城",
+        "source": "虚构示例"
+      },
+      {
+        "summary": "三国题材游戏签约《三国》剧演员、高晓松、陈赫等人代言",
+        "source": "http://games.sina.com.cn/y/n/2020-03-18/imxxstf9974373.shtml"
+      },
+      {
+        "summary": "2018 年贪玩游戏的传奇素材：古天乐、陈小春、刘烨、王宝强等明星频繁出镜，广告语押韵；明星元素冲淡了传奇本身",
+        "source": "https://mp.weixin.qq.com/s/uxh3ub1dYUERFumLRoBtRQ"
+      },
+      {
+        "summary": "朝夕光年《武林闲侠》由曾毅代言，风格风趣",
+        "source": "https://mp.weixin.qq.com/s/2uLuwukv-F7K7aQSSUtbfw"
+      }
+    ],
+    "provenance": {
+      "status": "草稿",
+      "basis": "公开案例拆解",
+      "sources": [
+        "http://games.sina.com.cn/y/n/2020-03-18/imxxstf9974373.shtml",
+        "https://mp.weixin.qq.com/s/uxh3ub1dYUERFumLRoBtRQ",
+        "https://mp.weixin.qq.com/s/2uLuwukv-F7K7aQSSUtbfw"
+      ],
+      "updated": "2026-11-01"
+    }
+  },
+  {
+    "id": "character-pv",
+    "name": "角色 PV：立绘、配音、世界观",
+    "category": "角色PV",
+    "genres": [
+      "二次元",
+      "卡牌"
+    ],
+    "audience": "18-30 岁二次元用户，在意角色、美术和声优",
+    "core_motivation": [
+      "收集",
+      "审美",
+      "情感投射"
+    ],
+    "hook": {
+      "window_seconds": 3,
+      "visual": "角色立绘或 Live2D 特写，配一个有张力的动作",
+      "voiceover": "知名声优演绎的角色台词",
+      "caption": "角色名和身份",
+      "templates": [
+        "「{角色台词}」——{角色名}",
+        "{声优名}献声，{角色名}登场",
+        "这个世界需要你来{世界观任务}"
+      ]
+    },
+    "flow": {
+      "hook": "角色特写加一句台词",
+      "conflict": "世界观里的危机",
+      "decision": "选抽哪个角色、主玩哪个角色",
+      "feedback": "技能和大招演出",
+      "reward": "收集感、审美享受",
+      "escalation": "多角色组队，或者大招收尾",
+      "conversion": "写清楚角色怎么获得，结尾接真实的抽卡或新手流程"
+    },
+    "structure": [
+      {
+        "phase": "钩子",
+        "start": 0,
+        "end": 3,
+        "content": "角色特写加台词"
+      },
+      {
+        "phase": "世界观",
+        "start": 3,
+        "end": 10,
+        "content": "用两三个镜头交代背景"
+      },
+      {
+        "phase": "战斗",
+        "start": 10,
+        "end": 20,
+        "content": "技能、大招演出，展示角色强度和美术"
+      },
+      {
+        "phase": "转化",
+        "start": 20,
+        "end": 25,
+        "content": "开服福利或角色获取方式，接下载引导"
+      }
+    ],
+    "duration_seconds": {
+      "min": 15,
+      "max": 60
+    },
+    "production": {
+      "forms": [
+        "2D动画",
+        "3D/CG",
+        "游戏录屏"
+      ],
+      "cost": "高",
+      "notes": "美术和声优是卖点本身，不能用廉价模板"
+    },
+    "variation_knobs": [
+      "主推哪个角色",
+      "台词",
+      "截取哪段演出"
+    ],
+    "risks": [
+      {
+        "type": "低俗擦边",
+        "level": "高",
+        "description": "镜头刻意聚焦角色身体部位，是平台审核重点",
+        "mitigation": "镜头语言聚焦表情和动作，不做身体特写"
+      },
+      {
+        "type": "未成年人",
+        "level": "高",
+        "description": "外形显得年幼的角色配上性暗示",
+        "mitigation": "两者绝不同时出现"
+      },
+      {
+        "type": "抽卡概率",
+        "level": "中",
+        "description": "暗示「开服必得」主推角色",
+        "mitigation": "写清获取方式；涉及概率时按游戏内公示写"
+      }
+    ],
+    "fatigue_notes": "一个角色的热度能撑一个版本周期，可以跟着新角色上线节奏投放",
+    "examples": [
+      {
+        "summary": "新角色上线：Live2D 特写加声优台词 → 三镜头世界观 → 大招演出 → 「新版本限时登场」",
+        "source": "虚构示例"
+      },
+      {
+        "summary": "朝夕光年《花亦山心之月》的高效素材是华美精致的包装风格",
+        "source": "https://mp.weixin.qq.com/s/2uLuwukv-F7K7aQSSUtbfw"
+      }
+    ],
+    "provenance": {
+      "status": "草稿",
+      "basis": "公开案例拆解",
+      "updated": "2026-11-01",
+      "sources": [
+        "https://mp.weixin.qq.com/s/2uLuwukv-F7K7aQSSUtbfw"
+      ]
+    }
+  },
+  {
+    "id": "comparison-review",
+    "name": "玩过很多款，最后留下它",
+    "category": "对比测评",
+    "genres": [
+      "通用"
+    ],
+    "audience": "游戏老手，已经玩过很多同类产品的用户",
+    "core_motivation": [
+      "省时间",
+      "从众",
+      "好奇"
+    ],
+    "hook": {
+      "window_seconds": 3,
+      "visual": "同类游戏的通病逐条出现、逐条打叉，最后停在本作真实画面上",
+      "voiceover": "老玩家口吻的总结",
+      "caption": "结论先行",
+      "templates": [
+        "玩{品类}这么多年，第一次{体验}",
+        "如果你也玩腻了{同类玩法}",
+        "如果你也受够了{具体通病}",
+        "我最近最常打开的{品类}，原因就一个"
+      ]
+    },
+    "flow": {
+      "hook": "结论先行，但结论必须能用画面证明：说出一个具体通病，再说本作怎么解决",
+      "conflict": "说出这类游戏的通病",
+      "decision": "观众在心里核对：这些坑我是不是也踩过",
+      "feedback": "逐条展示本作怎么解决",
+      "reward": "省时间、少受气",
+      "escalation": "一条接一条地解决，节奏不断",
+      "conversion": "推荐语，结尾停在「问题被解决」的真实画面"
+    },
+    "structure": [
+      {
+        "phase": "钩子",
+        "start": 0,
+        "end": 3,
+        "content": "结论先行"
+      },
+      {
+        "phase": "痛点",
+        "start": 3,
+        "end": 10,
+        "content": "说出同类游戏的通病（不点名），引起共鸣"
+      },
+      {
+        "phase": "对比",
+        "start": 10,
+        "end": 22,
+        "content": "逐条展示本作怎么解决这些通病，配真实画面"
+      },
+      {
+        "phase": "转化",
+        "start": 22,
+        "end": 28,
+        "content": "推荐语，接下载引导"
+      }
+    ],
+    "duration_seconds": {
+      "min": 20,
+      "max": 60
+    },
+    "production": {
+      "forms": [
+        "真人口播",
+        "游戏录屏",
+        "配音解说"
+      ],
+      "cost": "低"
+    },
+    "variation_knobs": [
+      "吐槽的通病",
+      "叙述人设",
+      "开场画面",
+      "和别的玩家对比，而不是和别的游戏对比（避开贬低竞品的风险）"
+    ],
+    "risks": [
+      {
+        "type": "贬低竞品",
+        "level": "高",
+        "description": "点名或者能明显认出是哪款竞品，并贬低它。广告法禁止贬低其他经营者的商品 （法务复核项）",
+        "mitigation": "只说「很多同类游戏」，不出现竞品名字、Logo 或可辨认的画面"
+      },
+      {
+        "type": "虚假数据",
+        "level": "中",
+        "description": "「玩了 100 款」这类无法证明的数字",
+        "mitigation": "改成模糊的个人表述，或者删掉"
+      },
+      {
+        "type": "极限词",
+        "level": "中",
+        "description": "「最好玩」「第一」",
+        "mitigation": "改成主观体验，如「我最近最常打开的」"
+      },
+      {
+        "type": "虚假数据",
+        "level": "高",
+        "description": "结论先行的钩子写成不可证实的绝对判断，如「删了一手机只留下这一个」。第一轮盲评（eval-v1）中 S06、S28 因此被判不愿投放",
+        "mitigation": "钩子只说能用画面证明的具体差异；不写数量、不写「只留这一个」"
+      }
+    ],
+    "fatigue_notes": "通病话术会被用户识破，需要随品类的热点吐槽及时更新",
+    "examples": [
+      {
+        "summary": "SLG 老玩家吐槽「同类游戏总是要熬夜守城」，展示本作的自动托管和赛季制",
+        "source": "虚构示例"
+      },
+      {
+        "summary": "玩家间对比：「你还在采矿的时候，我已经在 25 级的阁楼上看着你微笑了」，用来讲中式文明的建造加成",
+        "source": "https://www.bilibili.com/video/BV1yS4y1u7q9/?p=23"
+      },
+      {
+        "summary": "反面案例：2018 年西游类手游借《梦幻西游》的名气，用「良心梦幻回合手游」「以前我也是梦幻玩家，后来……」来吸引用户，文章形容是「碰瓷」",
+        "source": "https://mp.weixin.qq.com/s/uxh3ub1dYUERFumLRoBtRQ"
+      }
+    ],
+    "provenance": {
+      "status": "草稿",
+      "basis": "公开案例拆解",
+      "updated": "2026-11-01",
+      "sources": [
+        "https://www.bilibili.com/video/BV1yS4y1u7q9/",
+        "https://mp.weixin.qq.com/s/uxh3ub1dYUERFumLRoBtRQ"
+      ]
+    }
+  },
+  {
+    "id": "creator-reaction",
+    "name": "达人或素人真实试玩",
+    "category": "真人口播",
+    "genres": [
+      "通用"
+    ],
+    "audience": "全品类，对硬广不信任的用户",
+    "core_motivation": [
+      "信任",
+      "从众",
+      "好奇"
+    ],
+    "hook": {
+      "window_seconds": 3,
+      "visual": "真人正脸，表情真实（惊讶、上头、吐槽）",
+      "voiceover": "第一人称口语，像在跟朋友说话",
+      "caption": "复述口播里的金句",
+      "templates": [
+        "我真没想到一个{品类}能做成这样",
+        "说好只玩一局，结果……",
+        "被朋友安利了{游戏名}，结果……"
+      ]
+    },
+    "flow": {
+      "hook": "真人正脸，真实表情，加一句金句",
+      "conflict": "出镜人的预期落差：「本来不玩这类游戏」「说好只玩五分钟」",
+      "decision": "出镜人边玩边做选择，观众跟着判断",
+      "feedback": "画中画里的实时反应",
+      "reward": "「没想到这么好玩」",
+      "escalation": "越玩越上头，时间不知不觉过去",
+      "conversion": "口头推荐，最后几秒切到真实游戏画面"
+    },
+    "structure": [
+      {
+        "phase": "钩子",
+        "start": 0,
+        "end": 3,
+        "content": "真人反应加金句"
+      },
+      {
+        "phase": "试玩",
+        "start": 3,
+        "end": 15,
+        "content": "画中画：真人加游戏画面，边玩边讲。要拍到真实的操作和结果，不能只有表情"
+      },
+      {
+        "phase": "卖点",
+        "start": 15,
+        "end": 22,
+        "content": "只讲一到两个最打动人的点"
+      },
+      {
+        "phase": "转化",
+        "start": 22,
+        "end": 28,
+        "content": "口头推荐，接下载引导"
+      }
+    ],
+    "duration_seconds": {
+      "min": 20,
+      "max": 60
+    },
+    "production": {
+      "forms": [
+        "真人口播",
+        "游戏录屏",
+        "配音解说"
+      ],
+      "cost": "中",
+      "notes": "表演感越弱越好；用素人批量拍成本低，达人效果好但贵。DataEye 统计 2021 年的高效素材，真人出镜（明星、主播、素人剧情）占比较少：一是成本高，二是真人更适合走达人营销。可以先用低成本素人做测试（来源：articles/05）"
+    },
+    "variation_knobs": [
+      "人设：学生 / 上班族 / 宝妈 / 老玩家",
+      "开场情绪",
+      "主讲卖点",
+      "场景：卧室 / 工位 / 地铁"
+    ],
+    "risks": [
+      {
+        "type": "代言人",
+        "level": "中",
+        "description": "广告法对代言人有要求，比如要实际使用过产品 （法务复核项）",
+        "mitigation": "出镜人真实试玩过；按平台规则做商业合作标识"
+      },
+      {
+        "type": "未成年人",
+        "level": "高",
+        "description": "出镜人看起来像未成年人，或者「熬夜玩」这类台词不利于防沉迷",
+        "mitigation": "出镜人明确是成年人；不写熬夜、逃课这类台词"
+      },
+      {
+        "type": "其他",
+        "level": "中",
+        "description": "演员脚本冒充真实用户评价（伪 UGC），或者达人内容没有标明商业合作",
+        "mitigation": "演员出镜不写成「真实用户评价」；达人合作按平台要求做商业合作标识（法务复核项）"
+      }
+    ],
+    "fatigue_notes": "单个人设衰退快，靠多人设批量拍维持新鲜感",
+    "examples": [
+      {
+        "summary": "上班族午休时摸鱼打开游戏，吐槽「这关怎么这么上头」，画中画展示玩法",
+        "source": "虚构示例"
+      }
+    ],
+    "provenance": {
+      "status": "草稿",
+      "basis": "公开案例拆解",
+      "updated": "2026-11-01",
+      "sources": [
+        "https://mp.weixin.qq.com/s/2uLuwukv-F7K7aQSSUtbfw"
+      ]
+    }
+  },
+  {
+    "id": "daily-life-meme",
+    "name": "日常热梗切入",
+    "category": "热梗借势",
+    "genres": [
+      "通用"
+    ],
+    "audience": "上班族、学生等能接住这个梗的人群",
+    "core_motivation": [
+      "共鸣",
+      "情绪释放",
+      "好玩"
+    ],
+    "hook": {
+      "window_seconds": 3,
+      "visual": "游戏角色或游戏场景配一个流行的生活梗（星期几、打工人）",
+      "voiceover": "直接念梗，或者唱改编的梗曲",
+      "caption": "梗原文",
+      "templates": [
+        "今天星期四，明天星期五……",
+        "打工人，打工魂……",
+        "{流行梗原句}"
+      ]
+    },
+    "flow": {
+      "hook": "用流行梗开场",
+      "conflict": "很弱，这类素材本来就只负责让人停下",
+      "decision": "原素材没有。可以在接玩法时补一句「你的周末城市要建成什么样」",
+      "feedback": "原素材几乎没有，接玩法以后要马上给出建造、扩张的画面",
+      "reward": "情绪共鸣",
+      "escalation": "不需要，素材很短，梗收住就结束",
+      "conversion": "第 3 秒必须切到真实玩法（城建、核心战斗），否则容易出现高点击、低留存"
+    },
+    "structure": [
+      {
+        "phase": "钩子",
+        "start": 0,
+        "end": 4,
+        "content": "用梗开场，画面已经是游戏"
+      },
+      {
+        "phase": "铺梗",
+        "start": 4,
+        "end": 12,
+        "content": "把梗继续展开，和游戏场景对上"
+      },
+      {
+        "phase": "收梗",
+        "start": 12,
+        "end": 15,
+        "content": "给梗一个落点，例如「这就是我飞舞的一天」"
+      },
+      {
+        "phase": "转化",
+        "start": 15,
+        "end": 18,
+        "content": "游戏名加立即下载"
+      }
+    ],
+    "duration_seconds": {
+      "min": 15,
+      "max": 30
+    },
+    "production": {
+      "forms": [
+        "游戏录屏",
+        "配音解说"
+      ],
+      "cost": "低",
+      "notes": "几乎不讲卖点，只负责让人停下来、记住游戏名。适合品牌曝光，不适合讲玩法"
+    },
+    "variation_knobs": [
+      "换哪个梗",
+      "游戏画面配什么",
+      "说还是唱"
+    ],
+    "risks": [
+      {
+        "type": "肖像版权",
+        "level": "中",
+        "description": "直接用梗原视频的画面、音乐或明星片段",
+        "mitigation": "只借梗的句式，画面和音乐用自有素材或已授权素材"
+      },
+      {
+        "type": "其他",
+        "level": "低",
+        "description": "梗过时或者用错语境，显得尬",
+        "mitigation": "上线前请目标人群看一下，判断梗是不是还流行"
+      }
+    ],
+    "fatigue_notes": "审评认为这类素材能抢停留，但几乎不筛选人群。适合当开场 2 秒的变量去测，不适合当主力素材，要单独看教程完成率。梗本身寿命也短，需要按周更新",
+    "examples": [
+      {
+        "summary": "「今天星期四，明天星期五，星期天不上班睡到下午」配 SLG 游戏画面，18 秒，结尾直接放游戏名",
+        "source": "https://www.bilibili.com/video/BV1yS4y1u7q9/?p=1"
+      },
+      {
+        "summary": "「打工人，打工魂」开场，后面几乎全是游戏画面加下载引导",
+        "source": "https://www.bilibili.com/video/BV1yS4y1u7q9/?p=18"
+      },
+      {
+        "summary": "反面案例：「你见过这么皮的游戏吗？」开场，后面连续抛怪梗、自嘲美术，没有形成清楚的玩法承诺。审评评为 C，建议不投入",
+        "source": "https://www.bilibili.com/video/BV1yS4y1u7q9/?p=20"
+      }
+    ],
+    "provenance": {
+      "status": "草稿",
+      "basis": "公开案例拆解",
+      "sources": [
+        "https://www.bilibili.com/video/BV1yS4y1u7q9/"
+      ],
+      "updated": "2026-11-01"
+    }
+  },
+  {
+    "id": "deadpan-humblebrag",
+    "name": "平淡语气凡尔赛",
+    "category": "小剧情",
+    "genres": [
+      "MMO",
+      "Roguelike",
+      "SLG"
+    ],
+    "audience": "熟悉网络梗的年轻玩家",
+    "core_motivation": [
+      "爽感",
+      "好笑",
+      "向往"
+    ],
+    "hook": {
+      "window_seconds": 3,
+      "visual": "角色悠闲的画面",
+      "voiceover": "用很平淡、甚至有点无聊的语气说一件很厉害的事",
+      "caption": "复述口播",
+      "templates": [
+        "我每天醒来的第一件事，就是看看今天又有几个{对手}来挑战我",
+        "作为{排名}的{职业}，我早已习惯了这样的生活",
+        "{游戏名}的生活，就是这么朴实无华，且枯燥"
+      ]
+    },
+    "flow": {
+      "hook": "用平淡的语气说很厉害的事",
+      "conflict": "又有挑战者找上门",
+      "decision": "选哪个挑战者",
+      "feedback": "一个照面就把人打趴",
+      "reward": "对方崇拜的眼神",
+      "escalation": "比较弱，靠结尾的梗句收住",
+      "conversion": "结尾接游戏里真实的排行榜或 PVP 入口"
+    },
+    "structure": [
+      {
+        "phase": "钩子",
+        "start": 0,
+        "end": 5,
+        "content": "平淡语气交代人设：排行第一、天天被挑战"
+      },
+      {
+        "phase": "日常",
+        "start": 5,
+        "end": 20,
+        "content": "随手挑一个挑战者，慢悠悠过去，一个照面就打趴"
+      },
+      {
+        "phase": "反差收尾",
+        "start": 20,
+        "end": 36,
+        "content": "「看着他崇拜的眼神，我笑了笑」→「就是这么朴实无华，且枯燥」"
+      },
+      {
+        "phase": "转化",
+        "start": 36,
+        "end": 40,
+        "content": "游戏名"
+      }
+    ],
+    "duration_seconds": {
+      "min": 25,
+      "max": 45
+    },
+    "production": {
+      "forms": [
+        "游戏录屏",
+        "配音解说"
+      ],
+      "cost": "低",
+      "notes": "效果全靠配音的反差，配音要平、慢、不带情绪"
+    },
+    "variation_knobs": [
+      "人设和排名",
+      "被挑战的方式",
+      "收尾梗句"
+    ],
+    "risks": [
+      {
+        "type": "极限词",
+        "level": "中",
+        "description": "「全服第一」「最强」",
+        "mitigation": "人设里的排名是角色设定，不能写成对游戏本身的评价（如「最好玩的游戏」）"
+      }
+    ],
+    "fatigue_notes": "依赖凡尔赛梗的热度，梗过气以后要换新的反差句式",
+    "examples": [
+      {
+        "summary": "排行第一的招魂师每天醒来看有几个人来挑战 → 一个照面打趴挑战者 → 「朴实无华，且枯燥」",
+        "source": "https://www.bilibili.com/video/BV1yS4y1u7q9/?p=9"
+      }
+    ],
+    "provenance": {
+      "status": "草稿",
+      "basis": "公开案例拆解",
+      "sources": [
+        "https://www.bilibili.com/video/BV1yS4y1u7q9/"
+      ],
+      "updated": "2026-11-01"
+    }
+  },
+  {
+    "id": "fail-bait",
+    "name": "失败引导：这么简单都不会？",
+    "category": "失败引导",
+    "genres": [
+      "休闲",
+      "消除",
+      "SLG"
+    ],
+    "audience": "全年龄，偏好解谜和挑战的用户",
+    "core_motivation": [
+      "好胜",
+      "看不下去想自己上"
+    ],
+    "hook": {
+      "window_seconds": 2,
+      "visual": "一上来就是一个明显错误的操作，用户一眼能看出正确解法",
+      "voiceover": "可以不配口播，只用音效加一声叹气",
+      "caption": "挑衅式提问",
+      "templates": [
+        "你能比他做得更好吗？",
+        "这关真的有人能过？",
+        "只有聪明人才能看出来",
+        "你会走哪扇门？",
+        "人数和武器，你选哪个？"
+      ]
+    },
+    "flow": {
+      "hook": "一个明显错误的选择，或者一个观众一眼就知道正确答案的场景",
+      "conflict": "局面变糟，留下一个没解决的问题",
+      "decision": "观众在心里替角色选：该走哪扇门、该选人数还是武器。这是这个套路的核心",
+      "feedback": "错误选择的后果一步步放大，或者闪一下正确解法",
+      "reward": "故意不给满足，留下「不甘心」；也可以短暂成功后马上出现新问题",
+      "escalation": "选择 → 结果 → 更大的选择 → 更大的结果；成功之后带来新问题",
+      "conversion": "「轮到你了」，接游戏里真实存在的同一关，或者接 Playable 让用户亲手做这一步"
+    },
+    "structure": [
+      {
+        "phase": "钩子",
+        "start": 0,
+        "end": 2,
+        "content": "错误操作，局面开始变糟"
+      },
+      {
+        "phase": "加压",
+        "start": 2,
+        "end": 10,
+        "content": "连续失误，危机升级，最后快要输掉"
+      },
+      {
+        "phase": "悬念",
+        "start": 10,
+        "end": 15,
+        "content": "闪一下正确解法，或者停在最后一步不揭晓"
+      },
+      {
+        "phase": "转化",
+        "start": 15,
+        "end": 20,
+        "content": "「轮到你了」，接下载引导"
+      }
+    ],
+    "duration_seconds": {
+      "min": 15,
+      "max": 30
+    },
+    "production": {
+      "forms": [
+        "游戏录屏",
+        "AE模板"
+      ],
+      "cost": "低",
+      "notes": "关卡可以专门为素材设计，但必须是游戏里真实存在的关卡"
+    },
+    "variation_knobs": [
+      "失败方式",
+      "挑衅文案",
+      "是否揭晓解法",
+      "关卡主题",
+      "失败开场，还是「成功后出现新问题」开场"
+    ],
+    "risks": [
+      {
+        "type": "假玩法",
+        "level": "高",
+        "description": "素材里演示的小游戏和游戏主体玩法不一致（例如 SLG 用拉针、救人小游戏引流）。这是监管和平台审核的重点",
+        "mitigation": "只演示游戏里真实存在、玩家能较早玩到的关卡；素材生成后人工核对"
+      },
+      {
+        "type": "极限词",
+        "level": "低",
+        "description": "「99% 的人过不了」这类没有依据的数据",
+        "mitigation": "改成提问句，不写比例"
+      }
+    ],
+    "fatigue_notes": "用户已经知道这是「假玩法引流」，点击可能还在，但下载后留存差，要看后链路指标",
+    "examples": [
+      {
+        "summary": "消除游戏：玩家一直点错方块，最后一步停住，字幕「你会怎么走？」",
+        "source": "虚构示例"
+      },
+      {
+        "summary": "数字门：画面让人选「人数」还是「武器」。用户第一反应不是「这是什么游戏」，而是「我该选哪个」，第一次互动就完成了",
+        "source": "https://mp.weixin.qq.com/s/zYKMfBqINHKqTnRUg65Ayg"
+      },
+      {
+        "summary": "无尽冬日的对抗城建素材：成功扩建之后，敌人出现在视野里，成功本身制造了新问题",
+        "source": "https://mp.weixin.qq.com/s/zYKMfBqINHKqTnRUg65Ayg"
+      }
+    ],
+    "provenance": {
+      "status": "草稿",
+      "basis": "公开案例拆解",
+      "updated": "2026-11-01",
+      "sources": [
+        "https://mp.weixin.qq.com/s/zYKMfBqINHKqTnRUg65Ayg"
+      ]
+    }
+  },
+  {
+    "id": "gameplay-highlight",
+    "name": "真实玩法爽点剪辑",
+    "category": "玩法实录",
+    "genres": [
+      "动作",
+      "Roguelike",
+      "合成",
+      "通用"
+    ],
+    "audience": "核心和中度玩家",
+    "core_motivation": [
+      "爽感",
+      "想试试这个 build"
+    ],
+    "hook": {
+      "window_seconds": 2,
+      "visual": "开场直接放最高潮：满屏技能、暴击数字、清屏",
+      "voiceover": "可以不配，或者用一句玩家口吻的感叹",
+      "caption": "点明爽点，如「一刀清屏」「越打越强」",
+      "templates": [
+        "这个流派强得离谱",
+        "开局 1 级，十分钟后……",
+        "{卖点}到底能有多爽？",
+        "有人说这是实录画面？我进游戏验证一下"
+      ]
+    },
+    "flow": {
+      "hook": "开场直接放最高潮画面：满屏技能、暴击数字",
+      "conflict": "回到很弱的起点，或者一波压上来的敌人",
+      "decision": "选技能、选 build、选装备：把选择界面露出来，让观众跟着选",
+      "feedback": "伤害数字、清屏、外观变化，每 2 到 3 秒一次",
+      "reward": "最强形态成型",
+      "escalation": "敌人更强，自己也更强，层层递进",
+      "conversion": "收在真实游戏画面上，下载后的体验和画面一致"
+    },
+    "structure": [
+      {
+        "phase": "钩子",
+        "start": 0,
+        "end": 2,
+        "content": "最高潮画面"
+      },
+      {
+        "phase": "回放",
+        "start": 2,
+        "end": 6,
+        "content": "回到开局，展示起点很弱"
+      },
+      {
+        "phase": "爽点循环",
+        "start": 6,
+        "end": 20,
+        "content": "选技能、升级、割草，每 2 到 3 秒一个小高潮"
+      },
+      {
+        "phase": "转化",
+        "start": 20,
+        "end": 25,
+        "content": "收在最强形态，接下载引导"
+      }
+    ],
+    "duration_seconds": {
+      "min": 15,
+      "max": 40
+    },
+    "production": {
+      "forms": [
+        "游戏录屏"
+      ],
+      "cost": "低",
+      "notes": "成本最低，适合批量换 build、换关卡做测试。信息流里常常是静音播放，关键玩法不能只靠旁白，命中、升级、失败要用画面表达（来源：articles/02）"
+    },
+    "variation_knobs": [
+      "流派或角色",
+      "开场高潮画面",
+      "BGM 卡点节奏",
+      "字幕梗",
+      "交付版本：9:16 有声版、9:16 静音字幕版、1:1 首帧或结果帧版"
+    ],
+    "risks": [
+      {
+        "type": "假玩法",
+        "level": "中",
+        "description": "用测试服数值或者后期特效，夸大实际体验",
+        "mitigation": "用正式服录屏，标注「游戏实录」"
+      }
+    ],
+    "fatigue_notes": "画面真实所以衰退比较慢，但单条素材的爽点很快会被看腻，靠换 build 和关卡续命",
+    "examples": [
+      {
+        "summary": "Roguelike：开场满屏雷电，回到 1 级，一路选雷系技能，最后清屏 Boss",
+        "source": "虚构示例"
+      },
+      {
+        "summary": "先质疑：「有人说这是实录画面，是的话我把显示器吃了」→ 进游戏换装，展示武器、肩甲、光环、翅膀 → 结论：真的是",
+        "source": "https://www.bilibili.com/video/BV1yS4y1u7q9/?p=14"
+      },
+      {
+        "summary": "宠物龙捏脸：选颜色、头型 → 喂食长大 → 喷火、点石成金",
+        "source": "https://www.bilibili.com/video/BV1yS4y1u7q9/?p=4"
+      },
+      {
+        "summary": "网易《天谕》的高效素材和 UGC 短视频几乎没区别，大量突出自由玩法：捏脸、拥抱跳舞等人物动作、奏乐",
+        "source": "https://mp.weixin.qq.com/s/2uLuwukv-F7K7aQSSUtbfw"
+      },
+      {
+        "summary": "2018 年仙侠素材里有偏静态的外形类：捏脸、角色时装，更偏向女性用户的需求",
+        "source": "https://mp.weixin.qq.com/s/uxh3ub1dYUERFumLRoBtRQ"
+      },
+      {
+        "summary": "角色被巨龙追 → 组队分路刷野、一下五十级、变成大龙 → 反打追兵后回王国。先给追逐冲突，再用升级和反击兑现爽点",
+        "source": "https://www.bilibili.com/video/BV1yS4y1u7q9/?p=3"
+      }
+    ],
+    "provenance": {
+      "status": "草稿",
+      "basis": "公开案例拆解",
+      "updated": "2026-11-01",
+      "sources": [
+        "https://www.bilibili.com/video/BV1yS4y1u7q9/",
+        "https://mp.weixin.qq.com/s/2uLuwukv-F7K7aQSSUtbfw",
+        "https://mp.weixin.qq.com/s/uxh3ub1dYUERFumLRoBtRQ",
+        "https://mp.weixin.qq.com/s/melqZCcqk8iXt-lhPPC68w"
+      ]
+    }
+  },
+  {
+    "id": "hotspot-to-level",
+    "name": "热点画面变关卡",
+    "category": "热梗借势",
+    "genres": [
+      "休闲",
+      "消除",
+      "合成"
+    ],
+    "audience": "泛休闲用户。热点负责让人停下，变成关卡那一刻负责筛出真正愿意玩方块和消除的人",
+    "core_motivation": [
+      "好奇",
+      "想动手试试"
+    ],
+    "hook": {
+      "window_seconds": 2,
+      "visual": "热点画面或者怪诞画面先占满屏幕，跟游戏看起来毫无关系",
+      "voiceover": "可以不配口播，靠音效和转场",
+      "caption": "提问，例如「这也能玩？」",
+      "templates": [
+        "这也能变成一关？",
+        "把{热点画面}放进{游戏名}会怎样",
+        "{热点}，但是方块版"
+      ]
+    },
+    "flow": {
+      "hook": "热点或怪诞画面，跟游戏没关系，用户好奇接下来会怎样",
+      "conflict": "这个画面怎么变成游戏？悬念要马上揭开",
+      "decision": "画面被切成方块以后，观众会想这块该放哪里",
+      "feedback": "方块落位、消除，画面一块块拼完整",
+      "reward": "整关清空，原来的画面被还原，或者被消掉",
+      "escalation": "棋盘越来越满，最后一块一放就全部消除",
+      "conversion": "回到真实的游戏关卡，用户下载后玩到的就是同一种关卡"
+    },
+    "structure": [
+      {
+        "phase": "钩子",
+        "start": 0,
+        "end": 2,
+        "content": "热点或怪诞画面"
+      },
+      {
+        "phase": "变形",
+        "start": 2,
+        "end": 6,
+        "content": "框选画面的局部，切成方块"
+      },
+      {
+        "phase": "成关",
+        "start": 6,
+        "end": 14,
+        "content": "方块拼成关卡，演示放置、消除"
+      },
+      {
+        "phase": "转化",
+        "start": 14,
+        "end": 20,
+        "content": "回到实机关卡，接下载引导或者 Playable"
+      }
+    ],
+    "duration_seconds": {
+      "min": 15,
+      "max": 30
+    },
+    "production": {
+      "forms": [
+        "AE模板",
+        "游戏录屏"
+      ],
+      "cost": "中",
+      "notes": "核心是一套能「吞下」任何内容的框架：做好转场模板以后，换开场画面就能批量出变体"
+    },
+    "variation_knobs": [
+      "开场画面：热点人物 / 怪诞画面 / 节日元素",
+      "切块方式",
+      "最后是还原画面还是消掉画面"
+    ],
+    "risks": [
+      {
+        "type": "肖像版权",
+        "level": "高",
+        "description": "直接用明星、影视剧、网红视频做开场画面",
+        "mitigation": "用自己制作的画面或者已授权的画面，只借热点的主题"
+      },
+      {
+        "type": "低俗擦边",
+        "level": "中",
+        "description": "为了吸引注意用擦边画面开场（文章例子里有啦啦队员）",
+        "mitigation": "开场画面同样要过低俗审核"
+      },
+      {
+        "type": "假玩法",
+        "level": "中",
+        "description": "广告里拼出来的关卡在游戏里不存在",
+        "mitigation": "转出来的关卡结构要和游戏里真实的关卡一致"
+      }
+    ],
+    "fatigue_notes": "开场画面消耗很快，但框架可以长期复用，只换开场",
+    "examples": [
+      {
+        "summary": "Block Blast：啦啦队员、怪诞人物、网络热点先吸引注意，随后被框选、切块，最后变成关卡。套路是：热点或怪诞画面 → 截取局部 → 转成方块 → 拼成关卡 → 回到实机。它不是每次重新发明创意，而是建了一套能吞下不同内容的素材框架",
+        "source": "https://mp.weixin.qq.com/s/JUlNHukuJCJisWOo_jW9EA"
+      }
+    ],
+    "provenance": {
+      "status": "草稿",
+      "basis": "公开案例拆解",
+      "sources": [
+        "https://mp.weixin.qq.com/s/JUlNHukuJCJisWOo_jW9EA"
+      ],
+      "updated": "2026-11-01"
+    }
+  },
+  {
+    "id": "humiliation-comeback",
+    "name": "受辱逆袭打脸",
+    "category": "剧情反转",
+    "genres": [
+      "传奇",
+      "仙侠",
+      "MMO"
+    ],
+    "audience": "25-45 岁男性，偏下沉市场",
+    "core_motivation": [
+      "逆袭",
+      "爽感",
+      "面子"
+    ],
+    "hook": {
+      "window_seconds": 3,
+      "visual": "主角当众被羞辱的特写：被扔东西、被推开、被嘲笑，围观的人一起起哄",
+      "voiceover": "一句刺耳的轻蔑台词，直接点明身份落差",
+      "caption": "大字写出冲突本身，例如「被前女友当众嘲笑穷」",
+      "templates": [
+        "「就你也配来{场合}？」",
+        "三年前他们看不起我，三年后……",
+        "被{身份}当众羞辱，他只说了一句话"
+      ]
+    },
+    "flow": {
+      "hook": "主角被当众羞辱的特写加一句刺耳台词，几秒内看懂谁受欺负",
+      "conflict": "身份落差、被误判实力：不公平已经摆在眼前",
+      "decision": "原素材多数没有。可以加一句「换你会怎么打回去？」，或者让观众选反击方式",
+      "feedback": "主角进游戏快速成长，或者暴露隐藏等级、隐藏身份",
+      "reward": "当众打脸，羞辱者震惊后悔，得到情绪补偿",
+      "escalation": "反击升级：对手叫来更强的人，主角揭露更高身份",
+      "conversion": "从剧情无缝转到实机或 Playable，承诺「你也能这样成长」；下载后看到的必须是同一套成长玩法"
+    },
+    "structure": [
+      {
+        "phase": "钩子",
+        "start": 0,
+        "end": 3,
+        "content": "羞辱冲突，情绪拉满"
+      },
+      {
+        "phase": "转折",
+        "start": 3,
+        "end": 8,
+        "content": "主角打开{游戏名}，切到游戏画面，开始快速成长"
+      },
+      {
+        "phase": "爽点",
+        "start": 8,
+        "end": 20,
+        "content": "回到现实或游戏内，当众打脸：对方震惊、跪服、后悔"
+      },
+      {
+        "phase": "转化",
+        "start": 20,
+        "end": 25,
+        "content": "游戏 Logo、核心卖点、下载引导"
+      }
+    ],
+    "duration_seconds": {
+      "min": 15,
+      "max": 45
+    },
+    "production": {
+      "forms": [
+        "实拍剧情",
+        "游戏录屏"
+      ],
+      "cost": "中",
+      "notes": "实拍演员表演要夸张，节奏比正常剧情快一倍；游戏画面是证明，不能省"
+    },
+    "variation_knobs": [
+      "冲突场景：职场 / 婚恋 / 同学会 / 家族",
+      "羞辱者身份",
+      "打脸方式：游戏内 / 现实中",
+      "实拍或纯游戏动画",
+      "题材、时代换皮：同一套剧情骨架换中世纪、现代、职场",
+      "承接方式：剧情后接实机，或者接 Playable"
+    ],
+    "risks": [
+      {
+        "type": "低俗擦边",
+        "level": "中",
+        "description": "婚恋冲突容易写成物化女性或者擦边",
+        "mitigation": "冲突落在身份、实力上，不写身体和性暗示"
+      },
+      {
+        "type": "假玩法",
+        "level": "中",
+        "description": "画面里的成长速度、装备在游戏里根本达不到",
+        "mitigation": "游戏画面用正式服真实录屏，不加游戏里没有的特效"
+      },
+      {
+        "type": "肖像版权",
+        "level": "中",
+        "description": "直接剪影视剧片段",
+        "mitigation": "只用自拍素材或者已授权的素材"
+      },
+      {
+        "type": "其他",
+        "level": "中",
+        "description": "AI 生成的短剧常有换脸、文字错误、物理错误（文章举例：一巴掌把人扇成椅子、车辆左右舵突变）",
+        "mitigation": "上线前逐帧检查；国内平台对这类明显 AI 瑕疵的审核尺度需要核实"
+      }
+    ],
+    "fatigue_notes": "受辱桥段同质化很严重。文章 06 认为 AI 能无限出变体，但出不了新叙事；同结构素材扎堆后 UA 价格会上涨。要定期换母题，比如欠薪、救援、复仇，不能只换皮",
+    "examples": [
+      {
+        "summary": "外卖员给前同事送餐被嘲讽 → 下班打开游戏成为全服第一 → 前同事在游戏里求带",
+        "source": "虚构示例"
+      },
+      {
+        "summary": "点点互动 Kingshot、Lord Rush、Top Force 共用「受辱—升级—反击」剧情：中世纪、海盗、古埃及、现代战场都能套进来，剧情骨架几乎不变，只换人物、时代、画风",
+        "source": "https://mp.weixin.qq.com/s/JUlNHukuJCJisWOo_jW9EA"
+      },
+      {
+        "summary": "Bulldozer Master：核心玩法只是推土机破坏和采矿，广告套上司机受辱、被欠薪报复、收费站冲突等故事，最后都落到同一个破坏动作",
+        "source": "https://mp.weixin.qq.com/s/JUlNHukuJCJisWOo_jW9EA"
+      }
+    ],
+    "provenance": {
+      "status": "草稿",
+      "basis": "公开案例拆解",
+      "updated": "2026-11-01",
+      "sources": [
+        "https://mp.weixin.qq.com/s/JUlNHukuJCJisWOo_jW9EA"
+      ]
+    }
+  },
+  {
+    "id": "mini-story-exploration",
+    "name": "第一人称小剧情：一次冒险",
+    "category": "小剧情",
+    "genres": [
+      "Roguelike",
+      "MMO",
+      "动作"
+    ],
+    "audience": "喜欢探索、冒险题材的玩家",
+    "core_motivation": [
+      "好奇",
+      "代入感",
+      "爽感"
+    ],
+    "hook": {
+      "window_seconds": 3,
+      "visual": "游戏里的一个具体地点（洞窟、森林、荒村），角色站在入口",
+      "voiceover": "第一人称讲一件「最近发生的事」，带一个悬念（奇怪的声音、神秘力量）",
+      "caption": "地点名加悬念",
+      "templates": [
+        "最近{日常场景}，路过{地点}，总是{异常}",
+        "这天我正在{地点}，突然{事件}",
+        "怎么感觉一股神秘的力量要把我拖进{地点}"
+      ]
+    },
+    "flow": {
+      "hook": "一个具体地点加一个悬念",
+      "conflict": "奇怪的动静，或者有人来挑衅",
+      "decision": "进去还是回家：可以做成 A/B 两个版本",
+      "feedback": "打怪、开宝箱",
+      "reward": "掉落和收获",
+      "escalation": "被守卫发现、遇到 Boss，或者再往深处走一层",
+      "conversion": "游戏名加口号，结尾接游戏里同一个副本的入口"
+    },
+    "structure": [
+      {
+        "phase": "钩子",
+        "start": 0,
+        "end": 4,
+        "content": "地点加悬念，第一人称"
+      },
+      {
+        "phase": "进入",
+        "start": 4,
+        "end": 10,
+        "content": "决定进去一探究竟，顺手交代一个玩法规则"
+      },
+      {
+        "phase": "事件",
+        "start": 10,
+        "end": 22,
+        "content": "遇到怪、找到宝箱或者有人挑衅，打一场，展示战斗和收获"
+      },
+      {
+        "phase": "反转收尾",
+        "start": 22,
+        "end": 28,
+        "content": "来一个小反转或自嘲（「被发现了，还是回家吧」「好无聊的荒村」）"
+      },
+      {
+        "phase": "转化",
+        "start": 28,
+        "end": 32,
+        "content": "游戏名加系列名或口号"
+      }
+    ],
+    "duration_seconds": {
+      "min": 25,
+      "max": 45
+    },
+    "production": {
+      "forms": [
+        "游戏录屏",
+        "配音解说"
+      ],
+      "cost": "低",
+      "notes": "核心是口播文案，画面全用录屏，适合同一个配音演员批量出"
+    },
+    "variation_knobs": [
+      "地点",
+      "开场悬念",
+      "中段事件：打怪 / 开箱 / 被挑衅",
+      "收尾反转",
+      "叙述人设"
+    ],
+    "risks": [
+      {
+        "type": "假玩法",
+        "level": "中",
+        "description": "剧情里的事件、掉落在游戏中不会发生",
+        "mitigation": "只讲游戏里真实存在的地点和事件"
+      },
+      {
+        "type": "抽卡概率",
+        "level": "中",
+        "description": "「十连轻松出两个金色」暗示出货率高",
+        "mitigation": "不写具体出货结果，或者标注概率以游戏内公示为准"
+      }
+    ],
+    "fatigue_notes": "同一个游戏可以用不同地点和事件做成系列，持续换新",
+    "examples": [
+      {
+        "summary": "下班回家路过坍塌洞窟听到怪声 → 进去打小地精、捡宝箱 → 被发现，「还是老老实实回家吧」",
+        "source": "https://www.bilibili.com/video/BV1yS4y1u7q9/?p=7"
+      },
+      {
+        "summary": "被神秘力量拖进秘境 → 顺势讲解随机事件和灯火机制 → 「如果是你，你能到几层」",
+        "source": "https://www.bilibili.com/video/BV1yS4y1u7q9/?p=8"
+      },
+      {
+        "summary": "收到盗宝消息 → 查到是黑暗组织 → 出手夺回，「没点实力还出来盗宝」",
+        "source": "https://www.bilibili.com/video/BV1yS4y1u7q9/?p=10"
+      },
+      {
+        "summary": "在结晶森林溜达 → 突然冒出巨型怪物、黑袍女巫 → 「在我的地盘上还能让你欺负」，打一场后撤退",
+        "source": "https://www.bilibili.com/video/BV1yS4y1u7q9/?p=5"
+      },
+      {
+        "summary": "闹鬼荒村探险 → 先十连招募小队 → 进村清怪 → 「好无聊的荒村哦」反差收尾。十连出稀有的说法有抽卡概率风险",
+        "source": "https://www.bilibili.com/video/BV1yS4y1u7q9/?p=11"
+      }
+    ],
+    "provenance": {
+      "status": "草稿",
+      "basis": "公开案例拆解",
+      "sources": [
+        "https://www.bilibili.com/video/BV1yS4y1u7q9/"
+      ],
+      "updated": "2026-11-01"
+    }
+  },
+  {
+    "id": "nostalgia-classic",
+    "name": "怀旧情怀：当年的那个终于出手游了",
+    "category": "怀旧情怀",
+    "genres": [
+      "传奇",
+      "仙侠",
+      "MMO",
+      "SLG",
+      "卡牌"
+    ],
+    "audience": "30-45 岁男性，当年玩过端游、街机、页游的老玩家。要吸引的是对经典版本有记忆的人，没玩过的年轻用户会被劝退，这是有意的筛选",
+    "core_motivation": [
+      "怀旧",
+      "找回当年的兄弟",
+      "熟悉感"
+    ],
+    "hook": {
+      "window_seconds": 3,
+      "visual": "经典元素直接出现：老版本界面、经典职业、熟悉的地图或武将",
+      "voiceover": "带年代感的感叹，点出「当年」",
+      "caption": "版本号或年代词，例如「1.76」「20 年」「街机」",
+      "templates": [
+        "苦等{年数}年，{经典题材}终于出手游了",
+        "如果你觉得{品类}已死，是因为没有玩过这一款",
+        "还记得当年{经典场景}吗？",
+        "一切装备全靠打，{版本}经典{品类}"
+      ]
+    },
+    "flow": {
+      "hook": "经典元素加年代感的台词，老玩家一眼认出来",
+      "conflict": "现在的同类游戏「变味了」：太氪、太快、不像当年",
+      "decision": "比较弱。可以问「当年你玩的是战士、法师还是道士？」，让老玩家代入职业",
+      "feedback": "游戏画面证明「还是那个味道」：经典职业、老地图、打怪爆装",
+      "reward": "找回当年的感觉，装备靠打、可以交易",
+      "escalation": "从单人打怪到兄弟组队、攻城",
+      "conversion": "号召「回来和兄弟一起」，结尾接真实的经典开局，例如选职业、新手村"
+    },
+    "structure": [
+      {
+        "phase": "钩子",
+        "start": 0,
+        "end": 3,
+        "content": "经典元素加年代感台词"
+      },
+      {
+        "phase": "回忆",
+        "start": 3,
+        "end": 10,
+        "content": "唤起当年的场景，例如网吧通宵、兄弟攻城"
+      },
+      {
+        "phase": "验证",
+        "start": 10,
+        "end": 22,
+        "content": "游戏实录证明还原度：经典职业、地图、爆装、交易"
+      },
+      {
+        "phase": "转化",
+        "start": 22,
+        "end": 28,
+        "content": "「回来和兄弟一起」，接真实的选职业或开局画面"
+      }
+    ],
+    "duration_seconds": {
+      "min": 15,
+      "max": 40
+    },
+    "production": {
+      "forms": [
+        "游戏录屏",
+        "配音解说",
+        "AE模板"
+      ],
+      "cost": "低",
+      "notes": "画面精美程度不是重点，传奇用户对画质要求低（来源：articles/04），关键是「像当年」"
+    },
+    "variation_knobs": [
+      "怀旧元素：版本号 / 职业 / 地图 / 武将",
+      "年代词：网吧 / 街机 / 端游",
+      "利益点：装备靠打 / 可交易 / 不花钱"
+    ],
+    "risks": [
+      {
+        "type": "肖像版权",
+        "level": "高",
+        "description": "用「三国群英传」「梦幻」「1.76」等字样或画面暗示和知名 IP 有关，但并没有授权",
+        "mitigation": "只用游戏自己有权使用的名称和画面；没有授权就不要出现别人的 IP 名称"
+      },
+      {
+        "type": "极限词",
+        "level": "中",
+        "description": "「正版」「传奇已死」这类说法需要依据",
+        "mitigation": "「正版」要有授权证明；夸张的说法改成个人口吻"
+      },
+      {
+        "type": "贬低竞品",
+        "level": "中",
+        "description": "借知名竞品的名气，比如「以前我也是梦幻玩家，后来……」",
+        "mitigation": "不点名、不暗示竞品"
+      }
+    ],
+    "fatigue_notes": "怀旧用户盘子有限，素材容易反复覆盖同一批人，需要不停换怀旧元素。文章 04 提到传奇素材从「渣渣辉」的新鲜感转向「复古」「经典」「黑白」",
+    "examples": [
+      {
+        "summary": "2018 年《英魂三国》的热门文案：「苦等20年，三国群英传终于出手游了！」「当年的三国终于出手机版了」，高频词是「街机」「经典」「原汁原味」",
+        "source": "https://mp.weixin.qq.com/s/uxh3ub1dYUERFumLRoBtRQ"
+      },
+      {
+        "summary": "2018 年《决战沙巴克》：「如果你觉得传奇已死，是因为没有玩过这款游戏！」「一切装备全靠打！iOS正版1.76经典传奇手游」",
+        "source": "https://mp.weixin.qq.com/s/uxh3ub1dYUERFumLRoBtRQ"
+      },
+      {
+        "summary": "2018 年三国游戏瞄准端游和街机老用户，用「街机」「旧友」做主题；《三国战纪》用「成长」「经典」「还原」唤起 80、90 后和朋友一起打街机的回忆",
+        "source": "http://games.sina.com.cn/y/n/2020-03-18/imxxstf9974373.shtml"
+      }
+    ],
+    "provenance": {
+      "status": "草稿",
+      "basis": "公开案例拆解",
+      "sources": [
+        "https://mp.weixin.qq.com/s/uxh3ub1dYUERFumLRoBtRQ",
+        "http://games.sina.com.cn/y/n/2020-03-18/imxxstf9974373.shtml"
+      ],
+      "updated": "2026-11-01"
+    }
+  },
+  {
+    "id": "npc-pov-complaint",
+    "name": "反派视角诉苦：玩家太强了",
+    "category": "小剧情",
+    "genres": [
+      "MMO",
+      "动作",
+      "Roguelike"
+    ],
+    "audience": "喜欢搞笑、反差的玩家",
+    "core_motivation": [
+      "好笑",
+      "爽感（从侧面体会）"
+    ],
+    "hook": {
+      "window_seconds": 3,
+      "visual": "Boss 或怪物被打得很惨",
+      "voiceover": "用 Boss 的口吻求饶",
+      "caption": "求饶台词",
+      "templates": [
+        "求求了，别打了，谁来救救我",
+        "我是{Boss名}，我已经被打了{次数}次了",
+        "为什么你们这么强啊"
+      ]
+    },
+    "flow": {
+      "hook": "Boss 求饶",
+      "conflict": "Boss 被玩家打得很惨",
+      "decision": "原素材没有。可以在结尾让观众选「你想挑战哪只 Boss」",
+      "feedback": "玩家一个接一个来、直接秒杀",
+      "reward": "从侧面体现玩家很强",
+      "escalation": "来的玩家越来越多、越来越强",
+      "conversion": "结尾接游戏里挑战同一只 Boss 的真实画面"
+    },
+    "structure": [
+      {
+        "phase": "钩子",
+        "start": 0,
+        "end": 4,
+        "content": "Boss 求饶"
+      },
+      {
+        "phase": "自我介绍",
+        "start": 4,
+        "end": 12,
+        "content": "Boss 介绍自己，可以加一个口误之类的小笑点"
+      },
+      {
+        "phase": "受虐",
+        "start": 12,
+        "end": 28,
+        "content": "玩家一个接一个来，二话不说就开打，甚至秒杀。实际上是在展示战斗画面和伤害"
+      },
+      {
+        "phase": "转化",
+        "start": 28,
+        "end": 35,
+        "content": "Boss 最后一声哀嚎，接游戏名和下载引导"
+      }
+    ],
+    "duration_seconds": {
+      "min": 25,
+      "max": 50
+    },
+    "production": {
+      "forms": [
+        "游戏录屏",
+        "配音解说"
+      ],
+      "cost": "低"
+    },
+    "variation_knobs": [
+      "哪个 Boss",
+      "求饶台词",
+      "玩家打法",
+      "加不加笑点"
+    ],
+    "risks": [
+      {
+        "type": "假玩法",
+        "level": "低",
+        "description": "秒杀 Boss 的场面普通玩家很难做到",
+        "mitigation": "可以用高战力账号录，但不要承诺「新手也能秒杀」"
+      }
+    ],
+    "fatigue_notes": "这是反差创意，新鲜感来自视角本身，同一个游戏做多条容易重复",
+    "examples": [
+      {
+        "summary": "魔晶龙求饶「别打了」→ 自我介绍时口误 → 玩家从天而降一个接一个来打 → 「为什么你们这么强啊」",
+        "source": "https://www.bilibili.com/video/BV1yS4y1u7q9/?p=13"
+      }
+    ],
+    "provenance": {
+      "status": "草稿",
+      "basis": "公开案例拆解",
+      "sources": [
+        "https://www.bilibili.com/video/BV1yS4y1u7q9/"
+      ],
+      "updated": "2026-11-01"
+    }
+  },
+  {
+    "id": "number-growth",
+    "name": "数值暴涨：一刀九九九",
+    "category": "数值成长",
+    "genres": [
+      "传奇",
+      "放置",
+      "MMO"
+    ],
+    "audience": "30-50 岁男性，传奇、页游老玩家",
+    "core_motivation": [
+      "爽感",
+      "怀旧",
+      "占便宜"
+    ],
+    "hook": {
+      "window_seconds": 2,
+      "visual": "伤害数字或战力数字在屏幕中央疯狂跳动",
+      "voiceover": "豪气口播，强调轻松和数值大",
+      "caption": "数值对比，如「1 级 → 999 级」",
+      "templates": [
+        "上线就送{道具}，一刀{数值}",
+        "挂机一晚，醒来战力翻了{倍数}倍",
+        "还记得当年的{经典元素}吗？"
+      ]
+    },
+    "flow": {
+      "hook": "伤害或战力数字在屏幕中央疯狂跳动",
+      "conflict": "太弱、打不过 Boss",
+      "decision": "原素材多数没有。可以加「先升武器还是先打 Boss」",
+      "feedback": "换装备、爆装备，数字一路涨",
+      "reward": "神装、高战力、排名",
+      "escalation": "秒杀 Boss、全服公告",
+      "conversion": "强调上手快，结尾接真实的新手成长节奏。不能承诺游戏里做不到的速度"
+    },
+    "structure": [
+      {
+        "phase": "钩子",
+        "start": 0,
+        "end": 2,
+        "content": "数值暴涨画面"
+      },
+      {
+        "phase": "成长",
+        "start": 2,
+        "end": 12,
+        "content": "换装备、爆装、升级，数字一路上涨"
+      },
+      {
+        "phase": "爽点",
+        "start": 12,
+        "end": 18,
+        "content": "秒杀 Boss 或者全服公告"
+      },
+      {
+        "phase": "转化",
+        "start": 18,
+        "end": 22,
+        "content": "强调零门槛、上手快，接下载引导"
+      }
+    ],
+    "duration_seconds": {
+      "min": 15,
+      "max": 30
+    },
+    "production": {
+      "forms": [
+        "游戏录屏",
+        "AE模板"
+      ],
+      "cost": "低"
+    },
+    "variation_knobs": [
+      "数值类型：伤害 / 战力 / 等级",
+      "怀旧元素",
+      "口播人设",
+      "把数值换成别的生活化指标（成绩、工资）"
+    ],
+    "risks": [
+      {
+        "type": "假玩法",
+        "level": "高",
+        "description": "展示的数值和成长速度在游戏里达不到",
+        "mitigation": "数字必须来自真实录屏；不写「秒升满级」这类承诺"
+      },
+      {
+        "type": "极限词",
+        "level": "中",
+        "description": "「全网最强」「第一」",
+        "mitigation": "去掉绝对化用语，改成具体描述"
+      },
+      {
+        "type": "福利承诺",
+        "level": "中",
+        "description": "「上线送 xx」和游戏内实际活动不一致",
+        "mitigation": "只写游戏里确有的活动，标注活动时间"
+      },
+      {
+        "type": "虚假数据",
+        "level": "高",
+        "description": "「30分钟150级」「一天满级」这类具体速度承诺，游戏里达不到就是虚假宣传",
+        "mitigation": "速度和数值来自正式服新号的真实录屏，能截图证明的才写"
+      }
+    ],
+    "fatigue_notes": "公开报道认为这类素材高度同质化，推高了获客成本（见来源）。适合老用户回流，拉新效果在下降",
+    "examples": [
+      {
+        "summary": "开局一把木剑，爆出神装，伤害从 10 跳到 99999，全服公告",
+        "source": "虚构示例"
+      },
+      {
+        "summary": "把数值成长换成成绩：「开局一个学渣，门门垫底」→ 上兴趣班、上早晚自习、解锁科目 → 变成学霸，「就是这么简单」",
+        "source": "https://www.bilibili.com/video/BV1yS4y1u7q9/?p=2"
+      },
+      {
+        "summary": "扛着新手武器见 Boss 就打 → 收集材料打造传说武器 → 拿传说武器再去打，「砍瓜切菜」",
+        "source": "https://www.bilibili.com/video/BV1yS4y1u7q9/?p=6"
+      },
+      {
+        "summary": "2018 年《决战沙巴克》：复古基调，图片里是装备、角色属性、战力数字；文案突出「经典」「复刻」「爆率」，例如「一切装备全靠打！iOS正版1.76经典传奇手游」",
+        "source": "https://mp.weixin.qq.com/s/uxh3ub1dYUERFumLRoBtRQ"
+      },
+      {
+        "summary": "2018 年仙侠：「一人一坐骑」加装备数值面板；文案如「一天满级，送限量坐骑」「30分钟玩到150级渡劫飞升，战力轻松上涨999W+」",
+        "source": "https://mp.weixin.qq.com/s/uxh3ub1dYUERFumLRoBtRQ"
+      }
+    ],
+    "provenance": {
+      "status": "草稿",
+      "basis": "公开案例拆解",
+      "sources": [
+        "http://games.sina.com.cn/y/n/2020-03-18/imxxstf9974373.shtml",
+        "https://www.bilibili.com/video/BV1yS4y1u7q9/",
+        "https://mp.weixin.qq.com/s/uxh3ub1dYUERFumLRoBtRQ"
+      ],
+      "updated": "2026-11-01"
+    }
+  },
+  {
+    "id": "opening-choice",
+    "name": "开局选择：选谁、选哪，再讲为什么",
+    "category": "开局选择",
+    "genres": [
+      "SLG"
+    ],
+    "audience": "喜欢历史和策略、爱琢磨开局怎么走的玩家",
+    "core_motivation": [
+      "代入感",
+      "策略优越感",
+      "想知道答案"
+    ],
+    "hook": {
+      "window_seconds": 3,
+      "visual": "选择界面或者几个选项依次闪过（文明卡、统帅卡、出生地地图），停在一个选项上",
+      "voiceover": "直接抛出选择题，或者先给答案：「开局我就选 X」",
+      "caption": "选择题本身，例如「请选择您的出生地」",
+      "templates": [
+        "请选择您的{开局选项}",
+        "{选项A}开局选{角色A}，{选项B}开局选{角色B}，{我的选项}开局选……",
+        "开局我就选{选项}，为什么？",
+        "这个{角色}，你说选不选？"
+      ]
+    },
+    "flow": {
+      "hook": "直接抛选择题，或者先给答案「开局我就选 X」",
+      "conflict": "开局选错就吃亏：资源少、被邻居压着打",
+      "decision": "选文明、统帅、出生地。这是这个套路的核心，观众就是决策者",
+      "feedback": "加成生效：建造加速、兵种解锁、抢到资源",
+      "reward": "策略上的优势",
+      "escalation": "从发育到出征，再到一统天下",
+      "conversion": "反问「你选不选」，结尾接游戏里同一个选择界面"
+    },
+    "structure": [
+      {
+        "phase": "钩子",
+        "start": 0,
+        "end": 4,
+        "content": "抛出选择题或者先给出选择，可以先列几个别的选项再落到主角"
+      },
+      {
+        "phase": "理由",
+        "start": 4,
+        "end": 16,
+        "content": "用一到两个具体的游戏机制解释为什么选它（文明加成百分比、统帅技能、地形资源），配真实界面"
+      },
+      {
+        "phase": "兑现",
+        "start": 16,
+        "end": 27,
+        "content": "展示这个选择带来的结果：抢资源、守住城、大军出海"
+      },
+      {
+        "phase": "转化",
+        "start": 27,
+        "end": 33,
+        "content": "反问「你选不选」，接品牌口号和下载引导"
+      }
+    ],
+    "duration_seconds": {
+      "min": 20,
+      "max": 40
+    },
+    "production": {
+      "forms": [
+        "游戏录屏",
+        "配音解说"
+      ],
+      "cost": "低",
+      "notes": "一套模板换不同的选项就能批量出变体"
+    },
+    "variation_knobs": [
+      "选什么：文明 / 统帅 / 出生地",
+      "反常识的选择（如选荒岛）还是常规选择",
+      "理由讲的是哪个机制",
+      "结尾是反问还是给出结果",
+      "正面推荐还是反面自嘲（选错了会怎样）",
+      "借历史反事实来提问",
+      "只展示各文明特色、不让观众选，配建造延时画面（《文明与征服》的做法）"
+    ],
+    "risks": [
+      {
+        "type": "假玩法",
+        "level": "中",
+        "description": "口播里的加成数值、技能效果和游戏实际不一致",
+        "mitigation": "数值以游戏当前版本为准，版本更新后要检查素材"
+      },
+      {
+        "type": "虚假数据",
+        "level": "低",
+        "description": "「十万大军」这类夸张数字",
+        "mitigation": "游戏里能做到就可以用，否则改成模糊说法"
+      }
+    ],
+    "fatigue_notes": "同一个选项讲多了会腻，靠换选项、换反常识的理由来续命",
+    "examples": [
+      {
+        "summary": "先列罗马、德式文明各自的开局统帅，再落到中式文明选曹操；讲骑兵技能抢资源、切断对手发育；结尾「这个曹操你说选不选」",
+        "source": "https://www.bilibili.com/video/BV1yS4y1u7q9/?p=15"
+      },
+      {
+        "summary": "「请选择您的出生地」→ 选荒岛，理由是避开战乱、安心发展 → 别人两败俱伤时大军出海，一统天下",
+        "source": "https://www.bilibili.com/video/BV1yS4y1u7q9/?p=19"
+      },
+      {
+        "summary": "选中式文明、统帅孙武：5% 建造加成 → 早早解锁特色兵种 → 守城万箭齐发",
+        "source": "https://www.bilibili.com/video/BV1yS4y1u7q9/?p=16"
+      },
+      {
+        "summary": "反面版本：开局选罗马、主城位置没选好，被隔壁英式文明的长弓手克制步兵，资源被抢。先自嘲失误，再顺带讲兵种克制",
+        "source": "https://www.bilibili.com/video/BV1yS4y1u7q9/?p=17"
+      },
+      {
+        "summary": "历史反事实：「如果诸葛亮不北伐、先安心发育，结局会不会不一样」→ 进游戏选资源丰富、避开战乱的地方发育",
+        "source": "https://www.bilibili.com/video/BV1yS4y1u7q9/?p=21"
+      },
+      {
+        "summary": "《文明与征服》2021 年计划使用 TOP1 素材（关联计划 31547 条）：男声旁白介绍各文明的代表建筑，画面是建筑加速建成；外套固定模板，写「全部兵种免费获取」。这是只列文明、不让观众选的变体",
+        "source": "https://mp.weixin.qq.com/s/2uLuwukv-F7K7aQSSUtbfw"
+      },
+      {
+        "summary": "「天有异象，宝物降世」随机奇遇开场 → 落地建城选中式文明拿基建加成 → 掀开迷雾发现金矿、发展贸易科技 → 出征",
+        "source": "https://www.bilibili.com/video/BV1yS4y1u7q9/?p=22"
+      }
+    ],
+    "provenance": {
+      "status": "草稿",
+      "basis": "公开案例拆解",
+      "sources": [
+        "https://www.bilibili.com/video/BV1yS4y1u7q9/",
+        "http://games.sina.com.cn/y/n/2020-03-18/imxxstf9974373.shtml"
+      ],
+      "updated": "2026-11-01"
+    }
+  },
+  {
+    "id": "slg-siege-epic",
+    "name": "万人攻城大场面",
+    "category": "大场面",
+    "genres": [
+      "SLG",
+      "MMO"
+    ],
+    "audience": "30-50 岁男性，喜欢历史、战争、策略",
+    "core_motivation": [
+      "征服",
+      "策略",
+      "集体荣誉"
+    ],
+    "hook": {
+      "window_seconds": 3,
+      "visual": "高空俯拍，大军压境，城门被撞开",
+      "voiceover": "低沉的战争旁白或者主帅喊话",
+      "caption": "规模感，如「千军万马」「同盟攻城」",
+      "templates": [
+        "{数字}人同屏，这才叫攻城",
+        "一座城，打了{时长}",
+        "你能守住这座城吗？"
+      ]
+    },
+    "flow": {
+      "hook": "高空俯拍，大军压境",
+      "conflict": "城池被围，或者联盟被打",
+      "decision": "选地形、选兵种克制、选行军路线",
+      "feedback": "战局推进，破城瞬间",
+      "reward": "胜利，集体荣誉",
+      "escalation": "从一座城打到整个联盟、整张地图",
+      "conversion": "号召「加入同盟」，结尾接真实的大地图或者同盟界面"
+    },
+    "structure": [
+      {
+        "phase": "钩子",
+        "start": 0,
+        "end": 3,
+        "content": "大场面镜头"
+      },
+      {
+        "phase": "策略",
+        "start": 3,
+        "end": 12,
+        "content": "展示地形、兵种克制、行军路线等策略要素"
+      },
+      {
+        "phase": "高潮",
+        "start": 12,
+        "end": 22,
+        "content": "同盟协同攻城，破城瞬间"
+      },
+      {
+        "phase": "转化",
+        "start": 22,
+        "end": 28,
+        "content": "「加入同盟」号召，接下载引导"
+      }
+    ],
+    "duration_seconds": {
+      "min": 20,
+      "max": 60
+    },
+    "production": {
+      "forms": [
+        "3D/CG",
+        "游戏录屏"
+      ],
+      "cost": "高",
+      "notes": "CG 只适合开场，后半段要切真实游戏画面"
+    },
+    "variation_knobs": [
+      "战役题材",
+      "兵种或地形卖点",
+      "旁白人设"
+    ],
+    "risks": [
+      {
+        "type": "假玩法",
+        "level": "中",
+        "description": "全程 CG，玩家进游戏后发现画面落差很大",
+        "mitigation": "CG 和游戏画面交替出现；CG 部分是否要标注，需按平台规则核实"
+      },
+      {
+        "type": "虚假数据",
+        "level": "低",
+        "description": "「百万人同屏」夸大数字",
+        "mitigation": "用游戏里真实的上限"
+      }
+    ],
+    "fatigue_notes": "CG 制作成本高、单条素材生命周期长，可以用同一段 CG 搭配不同的游戏画面做变体",
+    "examples": [
+      {
+        "summary": "三国题材：俯拍大军渡河 → 地形和天气影响行军 → 同盟合围攻下城池",
+        "source": "虚构示例"
+      },
+      {
+        "summary": "「为什么都说中式文明是正道的光」→ 被隔壁联盟打 → 十万弩兵兵分四路反击，前线和后勤分工 → 对方主动求和",
+        "source": "https://www.bilibili.com/video/BV1yS4y1u7q9/?p=24"
+      },
+      {
+        "summary": "2018 年三国 SLG 素材以千军万马、战争大场景、城池为主，偏向刻画策略和掌控全局",
+        "source": "https://mp.weixin.qq.com/s/uxh3ub1dYUERFumLRoBtRQ"
+      }
+    ],
+    "provenance": {
+      "status": "草稿",
+      "basis": "公开案例拆解",
+      "updated": "2026-11-01",
+      "sources": [
+        "https://www.bilibili.com/video/BV1yS4y1u7q9/",
+        "https://mp.weixin.qq.com/s/uxh3ub1dYUERFumLRoBtRQ"
+      ]
+    }
+  },
+  {
+    "id": "welfare-promise",
+    "name": "上线福利轰炸",
+    "category": "福利承诺",
+    "genres": [
+      "传奇",
+      "卡牌",
+      "MMO",
+      "二次元",
+      "仙侠"
+    ],
+    "audience": "对价格敏感、怕氪金的用户",
+    "core_motivation": [
+      "占便宜",
+      "零氪也能玩"
+    ],
+    "hook": {
+      "window_seconds": 2,
+      "visual": "福利道具或抽卡画面一次性铺满屏幕",
+      "voiceover": "直接念福利清单",
+      "caption": "福利数字加限时",
+      "templates": [
+        "新服开启，登录就送{福利}",
+        "不花钱也能{目标}？",
+        "限时{天数}天，{福利}免费领",
+        "{题材/玩法}巨作，{游戏名}公测开启免费送{数量}抽"
+      ]
+    },
+    "flow": {
+      "hook": "福利道具铺满屏幕，第一句就念福利",
+      "conflict": "怕氪金、怕玩不起",
+      "decision": "比较弱。可以让观众选「先领哪个」",
+      "feedback": "领取画面，道具入包",
+      "reward": "实际到手的道具和角色",
+      "escalation": "拿福利道具实际玩一段，证明有用",
+      "conversion": "限时提示，写清楚领取条件；结尾接真实的登录或领取页面，下载后能领到同样的东西"
+    },
+    "structure": [
+      {
+        "phase": "钩子",
+        "start": 0,
+        "end": 2,
+        "content": "福利画面铺满屏幕"
+      },
+      {
+        "phase": "清单",
+        "start": 2,
+        "end": 10,
+        "content": "逐项展示福利，每项配一个领取画面"
+      },
+      {
+        "phase": "证明",
+        "start": 10,
+        "end": 16,
+        "content": "用福利道具实际玩一段，证明有用"
+      },
+      {
+        "phase": "转化",
+        "start": 16,
+        "end": 20,
+        "content": "限时提示，接下载引导"
+      }
+    ],
+    "duration_seconds": {
+      "min": 15,
+      "max": 30
+    },
+    "production": {
+      "forms": [
+        "游戏录屏",
+        "AE模板"
+      ],
+      "cost": "低"
+    },
+    "variation_knobs": [
+      "主打哪项福利",
+      "限时口径",
+      "口播或纯字幕",
+      "福利换成直接利益点：无广告、复活、立即获得资源（来源：articles/06）"
+    ],
+    "risks": [
+      {
+        "type": "福利承诺",
+        "level": "高",
+        "description": "承诺的福利和游戏内活动不一致，或者有领取条件没写清楚",
+        "mitigation": "福利项、数量、时间和领取条件要和运营活动逐项核对，字幕写清楚条件。一条素材只承诺一个福利；地区、新服、期限、资格、领取条件写全"
+      },
+      {
+        "type": "抽卡概率",
+        "level": "高",
+        "description": "「免费抽」被理解成必出稀有角色",
+        "mitigation": "不暗示必出；涉及概率时按游戏内公示写"
+      },
+      {
+        "type": "极限词",
+        "level": "中",
+        "description": "「全网福利最多」",
+        "mitigation": "删掉比较级"
+      }
+    ],
+    "fatigue_notes": "DataEye（2022）指出「预约登录送 XX 抽、送英雄」的套路同质化严重。福利数字没有上限，可以改成证明「福利怎么用」，或者换差异化的利益点",
+    "examples": [
+      {
+        "summary": "新服开服，登录送 VIP 和 10 连抽，展示 10 连结果后实际上手打一关",
+        "source": "虚构示例"
+      },
+      {
+        "summary": "「不到半小时出了两把传说武器，这游戏太良心了」→ 展示武器属性 → 装备上去横扫地图",
+        "source": "https://www.bilibili.com/video/BV1yS4y1u7q9/?p=12"
+      },
+      {
+        "summary": "DataEye 统计 2021 年 14 款新游的 84 组高效素材，标题有固定模板：《XX题材/玩法巨作，<XX>公测开启免费送XX抽！》；先用题材、玩法筛选用户，再用送抽卡、送英雄推动转化",
+        "source": "https://mp.weixin.qq.com/s/2uLuwukv-F7K7aQSSUtbfw"
+      },
+      {
+        "summary": "《武林闲侠》计划引用 TOP2 素材：《武侠迷必玩：国风武侠巨制，全新玩法，上线就送200抽》",
+        "source": "https://mp.weixin.qq.com/s/2uLuwukv-F7K7aQSSUtbfw"
+      },
+      {
+        "summary": "2018 年《西游单机版》强调「单机」和不花钱：「上线不花钱」「极品装备、高级技能全靠爆」「开局就送无级别武器」",
+        "source": "https://mp.weixin.qq.com/s/uxh3ub1dYUERFumLRoBtRQ"
+      }
+    ],
+    "provenance": {
+      "status": "草稿",
+      "basis": "公开案例拆解",
+      "updated": "2026-11-01",
+      "sources": [
+        "https://www.bilibili.com/video/BV1yS4y1u7q9/",
+        "https://mp.weixin.qq.com/s/2uLuwukv-F7K7aQSSUtbfw",
+        "https://mp.weixin.qq.com/s/uxh3ub1dYUERFumLRoBtRQ",
+        "https://mp.weixin.qq.com/s/JUlNHukuJCJisWOo_jW9EA"
+      ]
+    }
+  }
+]

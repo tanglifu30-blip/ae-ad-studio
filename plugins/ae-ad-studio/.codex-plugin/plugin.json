@@ -1,0 +1,47 @@
+{
+  "name": "ae-ad-studio",
+  "version": "0.7.1",
+  "description": "在本机把买量创意转为 AE 分镜、时间轴和可编辑开头，保留原生图层与声音，逐帧验证保护段。",
+  "keywords": [
+    "创意MCP",
+    "开头变体",
+    "分镜转时间轴",
+    "after-effects",
+    "motion-graphics",
+    "game-ad",
+    "自动K帧",
+    "分镜",
+    "PNG序列",
+    "角色朝向",
+    "武器切换",
+    "弹道",
+    "受击特效",
+    "图层索引",
+    "AE表达式",
+    "路径联动"
+  ],
+  "skills": "./skills",
+  "interface": {
+    "displayName": "AE Ad Studio",
+    "shortDescription": "为游戏广告设计开头并制作可编辑的 AE 工程",
+    "longDescription": "在本机把买量创意转为 AE 分镜、时间轴和可编辑开头，保留原生图层与声音，逐帧验证保护段。创意检索、文案初筛与结构化分镜在本地 MCP 里完成。可在副本中为已确认的源工程创建多种独立开头和共用正文，交付可编辑工程、全片与左右对照。保留原始序列帧、转身与射击联动工作流。需要本地 Node.js、Python、FFmpeg 和 After Effects。 适用 Windows。可选分类反馈默认关闭。经你明确同意后，插件可把版本、反馈类型、问题类别和随机防重码发送至项目的 Cloudflare 服务，不发送原话或素材。",
+    "category": "Creativity",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "logo": "./assets/keyframe.png",
+    "composerIcon": "./assets/keyframe.png",
+    "defaultPrompt": [
+      "分析我提供的参考广告，先给出可用现有素材完成的三种不同开头。",
+      "在已确认工程的独立副本设计三个开头，后续画面和音频不变，生成可编辑 AEP 和左右对照。",
+      "把五列广告脚本转成分镜，检查口播时长和字幕，再按实际素材编排可编辑图层。"
+    ],
+    "websiteURL": "https://github.com/tanglifu30-blip/ae-ad-studio",
+    "supportURL": "https://github.com/tanglifu30-blip/ae-ad-studio/issues/new/choose",
+    "privacyPolicyURL": "https://github.com/tanglifu30-blip/ae-ad-studio/blob/main/docs/privacy.md"
+  },
+  "requires_local_executor": true,
+  "mcpServers": "./.mcp.json"
+}

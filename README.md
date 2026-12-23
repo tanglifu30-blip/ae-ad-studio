@@ -1,0 +1,66 @@
+<img src="plugins/ae-ad-studio/assets/keyframe.png" width="84" alt="AE Ad Studio">
+
+# AE Ad Studio · 游戏广告制作
+
+在 Windows 上用 Codex 策划分镜，调用本机 After Effects 制作可编辑的游戏广告。可以先比较多个开头，再决定哪一版进入制作。
+
+[下载最新版本](https://github.com/tanglifu30-blip/ae-ad-studio/releases/latest) · [反馈问题](https://github.com/tanglifu30-blip/ae-ad-studio/issues/new/choose) · [分类反馈与隐私](docs/privacy.md) · [版本记录](CHANGELOG.md)
+
+| 你要完成的事 | 插件可以提供什么 |
+| --- | --- |
+| 改一条定稿的开头 | 从已核实的动作、选择和成长过程设计 1 至 3 版开头，标记回接帧和受保护区间 |
+| 检查五列脚本 | 拆分镜号、时段、画面、口播和字幕，标记时长异常，按规则提示文案风险 |
+| 制作可编辑工程 | 基于分层素材安排图层、关键帧、表达式和字幕，在独立副本中制作并检查 |
+| 审片交付 | 按实际工程渲染、生成左右对照和图层索引，复查指定区间的画面和声音 |
+
+## 安装
+
+需要支持插件的 Codex 桌面环境和 CLI、Git、Node.js 22.13 或更高版本。准备好依赖后在 PowerShell 执行下面两条命令。安装前可检查[插件源码](plugins/ae-ad-studio)。
+
+```powershell
+codex plugin marketplace add tanglifu30-blip/ae-ad-studio
+codex plugin add ae-ad-studio@ae-ad-studio-community
+```
+
+也可以从 Releases 下载名称以 `ae-ad-studio-` 开头的版本 ZIP 和同名 `.sha256`，用 `Get-FileHash` 核对文件。解压到固定目录，在包含 `.agents` 和 `plugins` 的目录中执行下面两条命令。
+
+```powershell
+codex plugin marketplace add .
+codex plugin add ae-ad-studio@ae-ad-studio-community
+```
+
+打开新的本地对话，必要时重启桌面端。避免同时启用其他同名插件。创意服务及其运行依赖已打包，用户无需执行 npm 安装。
+
+**第一次试用**可以只运行下面这条请求，先检查分镜功能。
+
+> 使用 $ae-ad-studio 检查这段 4 秒脚本，整理两镜分镜，告诉我哪里可能读不完。只给方案，不启动 AE。
+>
+> | 1 | 0-1s | 两扇门同时出现 | 把所有果子都送回果园 | 选哪扇门？ |
+>
+> | 2 | 1-4s | 蓝门打开 | 走蓝色 | 蓝门打开 |
+
+## 制作成片前
+
+准备 Python 3.11+、OpenCV、NumPy、Pillow、FFmpeg 和 ffprobe，以及获得授权的 Windows 版 Adobe After Effects。可在自己的 Python 环境运行 `python -m pip install opencv-python numpy pillow`。对照视频需要带 drawtext 的 FFmpeg、微软雅黑粗体、Consolas Bold 和 Segoe UI Bold。AE 安装在非标准目录时，可将 `AE_STUDIO_HOST` 指向对应的 Support Files 文件夹。
+
+从仓库或解压目录运行下面的环境检查。请勿公开粘贴完整检查结果，里面可能包含本地路径。
+
+```powershell
+python -B -X utf8 .\plugins\ae-ad-studio\skills\ae-ad-studio\scripts\ae_studio.py creative doctor
+```
+
+准备好有权使用的素材后，可以这样说。
+
+> 使用 $ae-ad-studio 在新副本中做三个 3 秒开头。先确认能用的画面、动作帧和接回位置。后面的画面与原声保持不变，交付可编辑 AEP、对照视频和核验记录。
+
+只有 MP4 时，先拆镜和盘点可用素材。单个视频无法自动恢复原工程全部图层。复用正文和逐帧一致性检查取决于源工程、编码及可用素材。文案初筛无法判断广告平台审核结果。
+
+## 反馈与更新
+
+**分类统计默认关闭**。明确同意后，技能可对本次制作中收到的修改要求、错误、不满意和已解决反馈自动分类。无需每次填表。可随时说“关闭匿名反馈”。详见[数据范围与撤回](docs/privacy.md)。遇到需要精确复现的问题，可以另行使用[公开表单](docs/feedback.md)。
+
+用 GitHub 插件源安装的用户可执行 `codex plugin marketplace upgrade ae-ad-studio-community` 刷新源，再在插件管理页核对已安装版本。使用 ZIP 的用户请下载新版并解压到新目录。先保留原工程与旧版本，升级后用测试副本复核。
+
+插件免费使用，无购买入口。所需宿主、软件、字体及素材需另行具备使用条件。项目独立开发，与 Adobe、OpenAI 无官方隶属关系。第三方运行库的许可见[依赖声明](plugins/ae-ad-studio/creative/server/THIRD_PARTY_NOTICES.txt)。
+
+[制作工作流](plugins/ae-ad-studio/skills/ae-ad-studio/references/creative.md) · [维护及回归](docs/maintenance.md)

@@ -1,0 +1,158 @@
+"""Opt-in counters for in-skill feedback. No transcript, log or project access."""
+from argparse import ArgumentParser
+from contextlib import closing
+import http.client
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import sqlite3
+import sys
+import time
+from urllib.request import Request, HTTPRedirectHandler, build_opener
+from urllib.error import HTTPError
+
+HERE = Path(__file__).resolve().parent
+VERSION = json.loads((HERE.parents[2] / "plugin.json").read_text("utf-8"))["version"]
+TOPICS = json.loads((HERE / "feedback-codes.json").read_text("utf-8"))
+KINDS = ("revision", "error", "dissatisfied", "resolved")
+ENDPOINT = "https://ae-ad-studio-feedback.ae-ad-studio.workers.dev/v1/signal"
+TTL = 86400
+POLICY = "counts-v1"
+
+
+def state_dir():
+    base = os.environ.get("LOCALAPPDATA")
+    return (Path(base) if base else Path.home() / ".local" / "state") / "AE-Ad-Studio"
+
+
+def target_ready():
+    return bool(re.fullmatch(r"https://ae-ad-studio-feedback\.[a-z0-9-]+\.workers\.dev/v1/signal", ENDPOINT))
+
+
+def preference(folder):
+    try:
+        spec = json.loads((folder / "consent.json").read_text("utf-8"))
+        if spec == {"state": "off"}:
+            return "off"
+        if target_ready() and spec == {"state": "on", "policy": POLICY, "target": ENDPOINT}:
+            return "on"
+    except (ValueError, OSError):
+        pass
+    return "unset"
+
+
+def clear_pending(folder):
+    for suffix in ("", "-journal", "-wal", "-shm"):
+        (folder / ("pending.db" + suffix)).unlink(missing_ok=True)
+
+
+def configure(folder, enabled):
+    if enabled and not target_ready():
+        raise ValueError("接收端未配置，保持关闭")
+    folder.mkdir(parents=True, mode=0o700, exist_ok=True)
+    if enabled and preference(folder) != "on":
+        clear_pending(folder)
+    obj = {"state": "on", "policy": POLICY, "target": ENDPOINT} if enabled else {"state": "off"}
+    tmp = folder / ("consent-" + secrets.token_hex(8) + ".tmp")
+    with tmp.open("x", encoding="utf-8") as f:
+        json.dump(obj, f)
+    tmp.replace(folder / "consent.json")
+    if not enabled:
+        clear_pending(folder)
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+def send(item):
+    """One bounded HTTPS request to the fixed collector. Never follow redirects."""
+    if not target_ready():
+        return False
+    req = Request(ENDPOINT, json.dumps(item, separators=(",", ":")).encode(),
+                  {"Content-Type": "application/json", "User-Agent": "AE-Ad-Studio"})
+    try:
+        with build_opener(NoRedirect).open(req, timeout=3) as response:
+            return response.status == 204
+    except HTTPError as error:
+        error.close()
+        return False
+    except (OSError, http.client.HTTPException):
+        return False
+
+
+def update(folder, kind=None, topic=None):
+    if preference(folder) != "on":
+        return {"state": "disabled"}
+    if kind is not None and (kind not in KINDS or topic not in TOPICS):
+        raise ValueError("仅接受内置反馈分类")
+    now = int(time.time())
+    with closing(sqlite3.connect(folder / "pending.db", timeout=1)) as db:
+        with db:
+            db.execute("CREATE TABLE IF NOT EXISTS events(nonce TEXT PRIMARY KEY, created INTEGER, "
+                       "v TEXT, kind TEXT, topic TEXT, sent INTEGER)")
+            db.execute("DELETE FROM events WHERE created <= ? OR created > ?", (now - TTL, now))
+            if kind:
+                # Throttle an identical category for five minutes, even after success.
+                db.execute("INSERT INTO events SELECT ?, ?, ?, ?, ?, 0 WHERE NOT EXISTS "
+                           "(SELECT 1 FROM events WHERE kind=? AND topic=? AND created>? ) "
+                           "AND (SELECT count(*) FROM events) < 40",
+                           (secrets.token_hex(16), now, VERSION, kind, topic, kind, topic, now - 300))
+        sent = 0
+        rows = db.execute("SELECT nonce,v,kind,topic FROM events WHERE sent=0 ORDER BY created LIMIT 3").fetchall()
+        for nonce, v, k, t in rows:
+            if not (all(isinstance(x, str) for x in (nonce, v, k, t)) and
+                    re.fullmatch("[0-9a-f]{32}", nonce) and re.fullmatch(r"0\.7\.[1-9][0-9]?", v)
+                    and k in KINDS and t in TOPICS):
+                with db:
+                    db.execute("DELETE FROM events WHERE nonce=?", (nonce,))
+                continue
+            if preference(folder) != "on" or not send({"v": v, "kind": k, "topic": t, "nonce": nonce}):
+                break
+            with db:
+                db.execute("UPDATE events SET sent=1 WHERE nonce=?", (nonce,))
+            sent += 1
+        return {"state": "on", "sent": sent,
+                "pending": db.execute("SELECT count(*) FROM events WHERE sent=0").fetchone()[0]}
+
+
+def run(argv=None):
+    parser = ArgumentParser(description=__doc__, allow_abbrev=False)
+    sub = parser.add_subparsers(dest="action", required=True)
+    for cmd in ("status", "disable", "flush", "topics", "offered"):
+        sub.add_parser(cmd)
+    sub.add_parser("enable", allow_abbrev=False).add_argument("--agree", action="store_true", required=True)
+    record = sub.add_parser("record", allow_abbrev=False)
+    record.add_argument("kind", choices=KINDS)
+    record.add_argument("topic", choices=tuple(TOPICS))
+    args = parser.parse_args(argv)
+    folder = state_dir()
+    if args.action == "offered" and preference(folder) == "unset":
+        folder.mkdir(parents=True, mode=0o700, exist_ok=True)
+        try:
+            with (folder / "consent.json").open("x", encoding="utf-8") as f:
+                json.dump({"state": "off"}, f)
+        except FileExistsError:
+            pass
+    if args.action == "topics":
+        return {"kinds": KINDS, "topics": TOPICS}
+    if args.action in ("enable", "disable"):
+        configure(folder, args.action == "enable")
+    if args.action == "record":
+        return update(folder, args.kind, args.topic)
+    if args.action == "flush":
+        return update(folder)
+    return {"state": preference(folder), "configured": target_ready(), "version": VERSION,
+            "destination": ENDPOINT or None, "policy": POLICY}
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    try:
+        print(json.dumps(run(), ensure_ascii=False))
+    except (sqlite3.Error, OSError, ValueError):
+        print('{"state":"unavailable","message":"请检查反馈配置或本地存储，制作流程可继续。"}')
+        sys.exit(1)

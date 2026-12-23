@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AE · 逐帧审片</title>
+<style>
+:root{color-scheme:dark;--accent:#ffcb76;--ink:#f2f1f4;--soft:#aaa7b4;--line:#35353e}
+*{box-sizing:border-box}body{background:#121217;color:var(--ink);font:14px/1.5 "Microsoft YaHei",sans-serif;margin:0}button,input,select{font:inherit;color:inherit;background:#24242d;border:1px solid var(--line);border-radius:7px;padding:7px 13px;min-height:36px}button,select{cursor:pointer}button:hover{border-color:var(--accent)}:focus-visible{outline:2px solid var(--accent)}header,main,footer{width:min(96%,1550px);margin:auto}header,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{justify-content:space-between;padding:17px 0 13px;border-bottom:1px solid var(--line)}h1{font-size:20px;letter-spacing:.025em;margin:0;overflow-wrap:anywhere}h1:before{display:inline-block;content:"";width:13px;height:13px;background:var(--accent);transform:rotate(45deg);margin:0 12px 1px 4px}small,footer,code{color:var(--soft)}main{display:grid;grid-template-columns:minmax(0,1fr) minmax(228px,22%);gap:23px;padding-top:16px}.screen{background:#060609;border-radius:8px;display:grid;place-items:center;position:relative;overflow:hidden}video{display:block;width:100%;height:clamp(245px,calc(100dvh - 252px),980px);object-fit:contain}.rail{border-top:1px solid var(--line);padding:5px 0;overflow:auto;max-height:calc(100dvh - 180px)}.rail button{width:100%;display:grid;grid-template-columns:5.5em minmax(0,1fr);text-align:left;border:0;background:none;gap:6px;padding:9px 7px}.rail button.active{background:#372d21;color:var(--accent)}.rail button:hover{background:#282832}.rail span{white-space:normal;overflow-wrap:anywhere}b{font-weight:600}aside h2{font-size:14px;margin:4px 0 13px}input[type=range]{padding:0;min-height:26px;width:100%;margin:9px 0;accent-color:var(--accent);cursor:pointer}input[type=number]{width:85px;font-variant-numeric:tabular-nums}.spread{justify-content:space-between}.main{background:var(--accent);color:#302019;border-color:transparent;font-weight:bold}button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}output{font:14px Consolas,monospace;margin-right:auto;color:var(--accent)}#err{position:absolute;padding:14px;background:#69242d}footer{margin:15px auto 20px;border-top:1px solid var(--line);padding-top:12px;font-size:12px}#info{margin-top:10px}label{white-space:nowrap}
+[hidden]{display:none!important}.nav{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:0 0 12px}.nav button{background:none;font-size:13px;padding:5px 10px;min-height:32px}.nav [aria-pressed=true]{background:#372d21}.nav .badge{color:var(--accent);font-family:Consolas,monospace;font-size:13px;padding-left:5px}#alerts button{grid-template-columns:5.9em minmax(0,1fr)}#alerts code{font-size:12px;line-height:1.65}#alerts button:focus-visible{outline-offset:-2px}#info .warn{color:var(--accent);margin-left:12px}
+@media(max-width:920px){main{display:block}aside{margin-top:20px}.rail{max-height:none}video{height:auto;max-height:62vh;min-height:175px}.row{gap:6px}header{padding:13px 0}button,select,input{padding:7px 9px;font-size:13px}h1{font-size:17px}}
+</style>
+<header><h1 id="title"></h1><div class="row"><small id="ver"></small><select id="mode" aria-label="对照来源"></select></div></header>
+<main>
+<section>
+<div class="screen"><video id="player" playsinline preload="auto"></video><div id="err" role="alert" hidden>无法读取视频，请保持审片页与成片位于同一目录。</div></div>
+<input aria-label="逐帧定位" id="seek" type="range" min="0" value="0" step="1">
+<div class="row"><button id="back" aria-label="上一帧">−1</button><button id="toggle" class="main">播放</button><button id="next" aria-label="下一帧">+1</button>
+<label>帧 <input type="number" id="frame" min="0" value="0" step="1"></label><output id="time"></output>
+<select aria-label="速度" id="rate"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+<button id="loop" aria-pressed="false">循环本段</button><button id="sound">静音</button><button id="full">全屏</button></div><div id="info"></div>
+</section><aside><h2 id="navTitle">镜头定位</h2>
+<div class="nav" id="nav" role="group" aria-label="定位方式" hidden>
+<button id="shotsTab" aria-pressed="true" aria-controls="marks">镜头定位</button>
+<button id="alertsTab" aria-pressed="false" aria-controls="alerts">待复核<span class="badge" id="count"></span></button></div>
+<div id="marks" class="rail"></div><div id="alerts" class="rail" hidden></div></aside>
+</main>
+<footer>空格 播放或暂停　·　← → 逐帧　·　Shift ＋ 方向键 跳一秒　·　L 循环当前镜头　·　首帧为 0</footer>
+<script>
+const spec=/*CONFIG*/, $=k=>document.getElementById(k),p=$('player'), fps=spec.fps,last=spec.n-1;
+let current=0,repeat=false,range=[0,spec.n],resume=false;
+const format=f=>String(f).padStart(4,'0');
+$('title').textContent=spec.title;document.title=spec.title+' · 逐帧审片';
+if(spec.layers){const link=document.createElement('a');link.href='图层索引.html';link.target='_blank';link.rel='noopener';link.textContent='图层索引 ↗';link.style.cssText='color:var(--accent);text-decoration:none;font-size:13px';$('ver').before(link)}
+$('ver').textContent=spec.version+'　/　'+Number(fps.toFixed(3))+' fps　/　'+spec.n+' 帧';
+$('seek').max=$('frame').max=last;
+if(spec.marks[0][0]!==0)spec.marks.unshift([0,'开场']);
+spec.sources.forEach(([name,file],idx)=>$('mode').add(new Option(name,idx)));
+function segment(f){let found=0;spec.marks.forEach((m,i)=>{if(m[0]<=f)found=i});return found}
+function paint(f){
+ current=Math.min(last,Math.max(0,Math.trunc(Number(f)||0)));
+ $('seek').value=current;
+ if(document.activeElement!==$('frame'))$('frame').value=current;
+ $('time').textContent=(current/fps).toFixed(3)+' s';
+ const i=segment(current);
+ [...$('marks').children].forEach((b,k)=>b.classList.toggle('active',k===i));
+ $('info').textContent=spec.marks[i][1];
+ const here=[];
+ spec.cues.forEach(([a,b,label],k)=>{
+   const inside=a<=current&&current<b;
+   $('alerts').children[k].classList.toggle('active',inside);
+   if(inside)here.push(label);
+ });
+ if(here.length){
+   const note=document.createElement('span');note.className='warn';note.textContent=here.join(' · ');$('info').append(note);
+ }
+}
+function loopBounds(){const i=segment(current);range=[spec.marks[i][0],spec.marks[i+1]?.[0]??spec.n]}
+function jump(f,stop=true){if(stop)p.pause();paint(f);p.currentTime=(current+.07)/fps;if(repeat&&stop)loopBounds()}
+function play(){p.play().catch(()=>{})}
+function swap(){
+ resume=!p.paused;p.pause();$('err').hidden=true;
+ const at=current;
+ p.onloadedmetadata=()=>{jump(at);p.playbackRate=Number($('rate').value);if(resume)play()};
+ p.src=spec.sources[+$('mode').value][1];p.load();
+}
+p.onerror=()=>{$('err').hidden=false};
+spec.marks.forEach(([f,t])=>{const b=document.createElement('button'),n=document.createElement('code'),s=document.createElement('span');n.textContent='F '+format(f);s.textContent=t;b.append(n,s);b.onclick=()=>jump(f);$('marks').append(b)});
+function showCues(enabled){
+ $('alerts').hidden=!enabled;$('marks').hidden=enabled;
+ $('shotsTab').setAttribute('aria-pressed',String(!enabled));$('alertsTab').setAttribute('aria-pressed',String(enabled));
+}
+if(spec.cues.length){
+ $('navTitle').hidden=true;$('nav').hidden=false;$('count').textContent=spec.cues.length;
+ $('alertsTab').onclick=()=>showCues(true);$('shotsTab').onclick=()=>showCues(false);
+ spec.cues.forEach(([a,b,label])=>{
+   const button=document.createElement('button'),key=document.createElement('code'),desc=document.createElement('span');
+   key.textContent='F '+format(a);desc.textContent=label+(b>a+1?'　共 '+(b-a)+' 帧':'');
+   button.append(key,desc);button.onclick=()=>jump(a);$('alerts').append(button);
+ });
+}
+p.onplay=()=>{$('toggle').textContent='暂停'};p.onpause=()=>{$('toggle').textContent='播放'};
+p.onended=()=>{if(repeat){jump(range[0],false);play()}else paint(last)};
+p.onseeked=()=>{if(p.paused)paint(Math.floor(p.currentTime*fps+.001))};
+function tick(){if(!p.paused&&!p.seeking){const i=Math.floor(p.currentTime*fps+.001);if(repeat&&i>=range[1])jump(range[0],false);else if(i!==current)paint(i)}requestAnimationFrame(tick)}
+$('back').onclick=()=>jump(current-1);$('next').onclick=()=>jump(current+1);$('seek').oninput=e=>jump(+e.target.value);
+$('frame').onchange=e=>{jump(+e.target.value);e.target.value=current};
+$('frame').onkeydown=e=>{if(e.key==='Enter'){jump(+e.target.value);e.target.value=current;e.target.blur()}};
+$('rate').onchange=e=>{p.playbackRate=+e.target.value};
+$('toggle').onclick=()=>p.paused?play():p.pause();p.onclick=$('toggle').onclick;
+$('mode').onchange=swap;$('loop').onclick=()=>{repeat=!repeat;$('loop').setAttribute('aria-pressed',repeat);if(repeat){loopBounds();jump(range[0],false);play()}};
+$('sound').onclick=()=>{p.muted=!p.muted;$('sound').textContent=p.muted?'恢复声音':'静音'};
+$('full').onclick=()=>p.requestFullscreen?.().catch(()=>{});
+document.addEventListener('keydown',e=>{if(/input|select/i.test(e.target.tagName))return;const step=e.shiftKey?Math.round(fps):1;
+if(e.code==='Space'){e.preventDefault();$('toggle').click()}else if(e.code==='ArrowLeft')jump(current-step);else if(e.code==='ArrowRight')jump(current+step);else if(e.code==='KeyL')$('loop').click()});
+paint(0);swap();tick();
+</script></html>

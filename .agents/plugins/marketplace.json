@@ -1,0 +1,20 @@
+{
+  "name": "ae-ad-studio-community",
+  "interface": {
+    "displayName": "AE Ad Studio"
+  },
+  "plugins": [
+    {
+      "name": "ae-ad-studio",
+      "source": {
+        "source": "local",
+        "path": "./plugins/ae-ad-studio"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Creativity"
+    }
+  ]
+}
