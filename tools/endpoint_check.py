@@ -30,8 +30,8 @@ def main():
         if error.code != 400:
             raise
     print("Extra field rejected with HTTP 400")
-    for route in ("diagnostic", "lesson"):
-        url = feedback.ENDPOINT.removesuffix("/v1/signal") + "/v2/" + route
+    for route in ("v2/diagnostic", "v2/lesson", "v3/lesson"):
+        url = feedback.ENDPOINT.removesuffix("/v1/signal") + "/" + route
         # Deliberately missing all allowed fields. Never submit an example to a real inbox.
         invalid = Request(url, b'{"unknown":true}', {"Content-Type": "application/json"})
         try:

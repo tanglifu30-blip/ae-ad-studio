@@ -1,6 +1,7 @@
-"""Closed vocabulary for voluntary diagnostics, one-use experiences and role advice."""
+"""Opt-in diagnostics, coded or redacted one-use experiences and verified role advice."""
 from contextlib import contextmanager
 from pathlib import Path
+from importlib.util import module_from_spec, spec_from_file_location
 from urllib.request import Request, build_opener
 from urllib.error import HTTPError
 import hashlib
@@ -13,18 +14,21 @@ import sqlite3
 import time
 
 HERE = Path(__file__).resolve().parent
+_spec = spec_from_file_location("open_experience", HERE / "open_experience.py")
+novel = module_from_spec(_spec)
+_spec.loader.exec_module(novel)
 LIB = json.loads((HERE / "case-catalog.json").read_bytes())
 ISSUES = LIB["issues"]
 ROLES = tuple(sorted({row["role"] for row in ISSUES.values()}))
 POLICY = "diagnostics-v1"
 SHARE = "lesson-v1"
 LIFETIME = 3600
-VERSION = r"0\.9\.(?:0|[1-9][0-9]?)"
+VERSION = r"0\.(?:9|10)\.(?:0|[1-9][0-9]?)"
 CASE_FIELDS = {"issue", "context", "steps", "proof"}
 FIELDS = CASE_FIELDS | {"v", "nonce", "policy", "confirmed", "consent"}
 DIAG_FIELDS = {"v", "nonce", "policy", "kind", "issue", "context", "impact"}
 ACTIONS = ("catalog", "lessons", "enable-diagnostics", "disable-diagnostics", "diagnose",
-           "allow-previews", "stop-previews", "preview", "show", "discard", "share")
+           "allow-previews", "stop-previews", "preview", "preview-open", "show", "discard", "share", "share-open")
 
 
 def need(valid):
@@ -88,7 +92,7 @@ def redirected(path):
 
 def lessons(folder, role, topic=None):
     need(role in ROLES)
-    # No text, URL, code, arbitrary filenames or extra fields can enter role prompts.
+    # Coded cases and signed, locally verified descriptions are read from separate stores.
     builtin = HERE.parents[1] / role / "references/verified-cases.json"
     local = folder / "verified" / (role + ".json")
     result, seen = [], set()
@@ -111,7 +115,19 @@ def lessons(folder, role, topic=None):
             if key not in seen and (not topic or item["topic"] == topic):
                 result.append(dict(item, source=source))
                 seen.add(key)
-    return dict(role=role, total=len(result), entries=result[:20], ignored_invalid_local=ignored)
+    extra = []
+    # A topic filter applies only to coded cases. Unclassified methods have their own view.
+    if not topic:
+        try:
+            checked = novel.verified_methods(folder, role, ROLES, redirected)
+            extra = [dict(role=role, topic=None, source="verified-open", context=m["context"],
+                          problem=m["problem"], solution=m["solution"], check=m["verification"])
+                     for m in reversed(checked)]
+        except (ValueError, OSError, RecursionError):
+            ignored = True
+    # Keep examples available on both paths, even when the other one has 20+ records.
+    results = result[:10] + extra[:10] + result[10:] + extra[10:]
+    return dict(role=role, total=len(results), entries=results[:20], ignored_invalid_local=ignored)
 
 
 @contextmanager
@@ -185,8 +201,14 @@ def preview(body, url, created):
 
 
 def post(url, body, redirect_handler):
-    data = canonical(body).encode("ascii")
-    need(len(data) <= 512)
+    if url.endswith(novel.ROUTE):
+        novel.validate_wire(body)
+        data = canonical(body).encode("utf8")
+    else:
+        need(url.endswith(("/v2/lesson", "/v2/diagnostic")))
+        valid_wire(body, url.endswith("/v2/lesson"))
+        data = canonical(body).encode("ascii")
+        need(len(data) <= 512)
     req = Request(url, data, {"Content-Type": "application/json", "User-Agent": "AE-Ad-Studio"})
     try:
         with build_opener(redirect_handler).open(req, timeout=3) as response:
@@ -216,9 +238,11 @@ def options(sub, topics):
             p.add_argument("--steps", choices=tuple(LIB["steps"]), nargs="+", required=True)
             p.add_argument("--proof", choices=tuple(LIB["proofs"]), required=True)
             p.add_argument("--confirmed", action="store_true", required=True)
-        elif name in ("show", "discard", "share"):
+        elif name == "preview-open":
+            p.add_argument("--confirmed", action="store_true", required=True)
+        elif name in ("show", "discard", "share", "share-open"):
             p.add_argument("code")
-        if name in ("enable-diagnostics", "allow-previews", "share"):
+        if name in ("enable-diagnostics", "allow-previews", "share", "share-open"):
             p.add_argument("--agree", action="store_true", required=True)
 
 
@@ -228,7 +252,7 @@ def run(args, folder, base, version, legacy_off, redirect_handler):
         return catalog(args.topic)
     if cmd == "lessons":
         return lessons(folder, args.role, args.topic)
-    if cmd in ("show", "share", "discard"):
+    if cmd in ("show", "share", "share-open", "discard"):
         need(re.fullmatch("[0-9a-f]{20}", args.code))
     if not base and cmd not in ("stop-previews", "disable-diagnostics", "discard"):
         return {"state": "disabled", "sent": False}
@@ -258,11 +282,23 @@ def run(args, folder, base, version, legacy_off, redirect_handler):
             return {"state": "sent" if ok else "unconfirmed", "sent": ok}
         if not ask:
             return {"state": "disabled", "sent": False}
-        if cmd == "preview":
-            body = dict(v=version, policy=SHARE, issue=args.issue, context=args.context,
-                        steps=args.steps, proof=args.proof, confirmed=args.confirmed,
-                        consent="once", nonce=secrets.token_hex(16))
-            report = preview(body, url, now)
+        if cmd in ("preview", "preview-open"):
+            # One slot across both formats. A rejected rewrite cannot revive an earlier approval.
+            db.execute("DELETE FROM preview")
+            if cmd == "preview-open":
+                try:
+                    draft = novel.read_summary()
+                    body = dict(draft, v=version, policy=novel.POLICY, confirmed=args.confirmed,
+                                consent=novel.RULES["consent"], nonce=secrets.token_hex(16))
+                    report = novel.proposal(body, base + novel.ROUTE, now, LIFETIME)
+                except (ValueError, OSError, RecursionError):
+                    return dict(state="rewrite", sent=False, pending=False,
+                                message="请在当前对话中重新概括，去掉身份、原话、路径、代码和独有细节。仍有风险就放弃。")
+            else:
+                body = dict(v=version, policy=SHARE, issue=args.issue, context=args.context,
+                            steps=args.steps, proof=args.proof, confirmed=args.confirmed,
+                            consent="once", nonce=secrets.token_hex(16))
+                report = preview(body, url, now)
             # Only the most recently displayed proposal can receive consent.
             db.execute("INSERT OR REPLACE INTO preview VALUES(1,?,?,?)", (now, report["code"], canonical(body)))
             return report
@@ -275,9 +311,16 @@ def run(args, folder, base, version, legacy_off, redirect_handler):
             return {"state": "discarded", "sent": False}
         try:
             created, code, raw = row
-            need(type(created) is int and type(raw) is str and len(raw) <= 512)
-            body = json.loads(raw)
-            shown = preview(body, url, created)
+            need(type(created) is int and type(raw) is str and len(raw) <= novel.LIMIT)
+            body = novel.loads(raw)
+            need(type(body) is dict)
+            is_open = body.get("policy") == novel.POLICY
+            if is_open:
+                url = base + novel.ROUTE
+                shown = novel.proposal(body, url, created, LIFETIME)
+            else:
+                need(len(raw) <= 512)
+                shown = preview(body, url, created)
             need(shown["code"] == code and body["v"] == version and canonical(body) == raw)
             need(created <= int(time.time()) < shown["expires"])
         except (ValueError, RecursionError):
@@ -285,12 +328,15 @@ def run(args, folder, base, version, legacy_off, redirect_handler):
             return {"state": "invalid", "sent": False}
         if cmd == "show":
             return shown
-        need(cmd == "share" and args.agree is True)
+        if cmd != ("share-open" if is_open else "share"):
+            return {"state": "format_mismatch", "sent": False}
+        need(args.agree is True)
         # Consume *before* I/O. No replay after timeout, crash or concurrent click.
         db.execute("DELETE FROM preview")
         db.commit()
         db.execute("BEGIN IMMEDIATE")
-        if not choice(db, base, legacy_off)[1] or not created <= int(time.time()) < shown["expires"]:
+        if (not choice(db, base, legacy_off)[1] or db.execute("SELECT 1 FROM preview").fetchone()
+                or not created <= int(time.time()) < shown["expires"]):
             return {"state": "disabled", "sent": False}
         ok = post(url, body, redirect_handler)
         return {"state": "sent" if ok else "unconfirmed", "sent": ok, "retry": False}

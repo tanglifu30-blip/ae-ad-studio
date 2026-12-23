@@ -30,3 +30,19 @@ CREATE TABLE IF NOT EXISTS lesson_daily (
   n INTEGER NOT NULL CHECK(n > 0),
   PRIMARY KEY(day,v,role,topic,issue,context,steps,proof)
 ) WITHOUT ROWID;
+
+-- New, explicitly approved summaries. Never mix text into the counters or code-only tables.
+CREATE TABLE IF NOT EXISTS open_lesson (
+  day TEXT NOT NULL,
+  v TEXT NOT NULL,
+  summary TEXT NOT NULL CHECK (length(CAST(summary AS BLOB)) BETWEEN 1 AND 3072),
+  PRIMARY KEY(day, v, summary)
+) WITHOUT ROWID;
+
+-- Cap the cost of processing untrusted reports. An over-capacity write fails the whole batch.
+CREATE TRIGGER IF NOT EXISTS open_lesson_limit BEFORE INSERT ON open_lesson
+WHEN (SELECT count(*) FROM open_lesson WHERE day=NEW.day) >= 128
+ AND NOT EXISTS (SELECT 1 FROM open_lesson WHERE day=NEW.day AND v=NEW.v AND summary=NEW.summary)
+BEGIN
+  SELECT RAISE(ABORT,'intake at capacity');
+END;

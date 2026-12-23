@@ -18,7 +18,7 @@ import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-POLICY_VERSION = 4
+POLICY_VERSION = 5
 PLUGIN = "plugins/ae-ad-studio/"
 CATALOG = ".agents/plugins/marketplace.json"
 ICON = PLUGIN + "assets/keyframe.png"
@@ -34,6 +34,8 @@ skills/ae-ad-studio/references/execution.md
 skills/ae-ad-studio/references/verified-cases.json
 skills/ae-ad-studio/scripts/case-catalog.json
 skills/ae-ad-studio/scripts/experience.py
+skills/ae-ad-studio/scripts/open_experience.py
+skills/ae-ad-studio/scripts/summary-guard.json
 skills/ae-production/references/verified-cases.json
 skills/ae-review/references/verified-cases.json
 skills/video-creative/references/verified-cases.json
@@ -191,6 +193,7 @@ tools/creative/src/validate.mjs
 tools/creative/test-knowledge.mjs
 tests/test_distribution.py
 tests/test_experience.py
+tests/test_open_experience.py
 """.split())
 
 DIRECTORIES = {p.as_posix() for f in TRACKED for p in Path(f).parents if p != Path(".")}

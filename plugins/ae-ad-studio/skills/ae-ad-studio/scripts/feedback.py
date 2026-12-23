@@ -28,7 +28,7 @@ _spec.loader.exec_module(experience)
 
 class Parser(ArgumentParser):
     def error(self, message):
-        self.exit(2, "参数无效。请用 catalog 查询允许的分类，不传入自由文本。\n")
+        self.exit(2, "参数无效。用 catalog 查询编码。脱敏摘要仅由 preview-open 通过标准输入读取。\n")
 
 
 
@@ -58,7 +58,7 @@ def preference_details(folder):
             for state in ("on", "default", "undecided"):
                 if spec == {"state": state, "policy": POLICY, "target": ENDPOINT}:
                     if state != "on":
-                        return "off", "default", not (folder / "feedback-notice-v2").is_file()
+                        return "off", "default", not (folder / "feedback-notice-v3").is_file()
                     return "on", "saved", False
     return "unset", "unavailable", False
 
@@ -153,7 +153,7 @@ def update(folder, kind=None, topic=None):
         rows = db.execute("SELECT nonce,v,kind,topic FROM events WHERE sent=0 ORDER BY created LIMIT 3").fetchall()
         for nonce, v, k, t in rows:
             if not (all(isinstance(x, str) for x in (nonce, v, k, t)) and
-                    re.fullmatch("[0-9a-f]{32}", nonce) and re.fullmatch(r"0\.(?:7\.[1-9][0-9]?|8\.2|9\.(?:0|[1-9][0-9]?))", v)
+                    re.fullmatch("[0-9a-f]{32}", nonce) and re.fullmatch(r"0\.(?:7\.[1-9][0-9]?|8\.2|(?:9|10)\.(?:0|[1-9][0-9]?))", v)
                     and k in KINDS and t in TOPICS):
                 with db:
                     db.execute("DELETE FROM events WHERE nonce=?", (nonce,))
@@ -203,7 +203,7 @@ def run(argv=None):
     if args.action == "offered":
         remember_default(folder)
         if preference_details(folder)[2]:
-            (folder / "feedback-notice-v2").touch(exist_ok=True)
+            (folder / "feedback-notice-v3").touch(exist_ok=True)
     if args.action == "topics":
         return {"kinds": KINDS, "topics": TOPICS}
     if args.action == "disable":

@@ -70,7 +70,7 @@ class PublicGuardTests(unittest.TestCase):
 
     def test_policy_inventory_and_identical_git_bytes(self):
         self.assertEqual((guard.POLICY_VERSION, len(guard.TRACKED), len(guard.ZIP_MEMBERS)),
-                         (4, 162, 112))
+                         (5, 165, 114))
         self.assertTrue(guard.ZIP_MEMBERS < guard.TRACKED)
         self.assertEqual(guard.read_index(self.repo).files, self.baseline.files)
         tree = guard.read_tree(self.tree, self.repo)

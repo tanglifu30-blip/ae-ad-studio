@@ -2,13 +2,45 @@ import topics from "../plugins/ae-ad-studio/skills/ae-ad-studio/scripts/feedback
 
 import library from "../plugins/ae-ad-studio/skills/ae-ad-studio/scripts/case-catalog.json" with { type: "json" };
 
+import guard from "../plugins/ae-ad-studio/skills/ae-ad-studio/scripts/summary-guard.json" with { type: "json" };
+
+const OPEN = "/v3/lesson";
+const rejectCharacter = new RegExp(guard.unsafe_character);
+const deny = guard.deny.map(pattern => new RegExp(pattern, "i"));
+const unverified = new RegExp(guard.unverified, "i");
+const compactDeny = guard.compact_deny.map(pattern => new RegExp(pattern, "i"));
+
+function validatedSummary(input) {
+  const summary = {};
+  const parts = [];
+  for (const [field, [min, max]] of Object.entries(guard.bounds)) {
+    const values = field === "solution" ? input[field] : [input[field]];
+    if (!Array.isArray(values) || !values.length || values.length > guard.max_steps) return null;
+    for (const text of values) {
+      if (typeof text !== "string" || text.length < min || text.length > max ||
+          text.trim() !== text || text.normalize("NFC") !== text || rejectCharacter.test(text) ||
+          (text.match(/[a-zA-Z\u3400-\u9fff]/g) || []).length < 3 ||
+          deny.some(rule => rule.test(text))) return null;
+      parts.push(text);
+    }
+    summary[field] = input[field];
+  }
+  if (unverified.test(summary.verification)) return null;
+  const all = parts.join("");
+  const compact = all.replace(/[^a-zA-Z0-9\u3400-\u9fff]/g, "");
+  if (all.length > guard.max_chars || new Set(parts).size !== parts.length ||
+      compactDeny.some(rule => rule.test(compact))) return null;
+  return summary;
+}
+
 const MAX_BYTES = 512;
 const endpoints = new Map([
+  [OPEN, ["v", "nonce", "policy", "confirmed", "consent", ...Object.keys(guard.bounds)]],
   ["/v1/signal", ["v", "kind", "topic", "nonce"]],
   ["/v2/diagnostic", ["v", "policy", "kind", "issue", "context", "impact", "nonce"]],
   ["/v2/lesson", ["v", "policy", "confirmed", "consent", "issue", "context", "steps", "proof", "nonce"]],
 ]);
-const currentVersion = /^0\.9\.(?:0|[1-9]\d?)$/;
+const currentVersion = /^0\.(?:9|10)\.(?:0|[1-9]\d?)$/;
 const KINDS = ["revision", "error", "dissatisfied", "resolved"];
 const DAY = 86400;
 const dayUTC = seconds => new Date(seconds * 1000).toISOString().slice(0, 10);
@@ -18,22 +50,23 @@ function empty(status) {
 }
 
 async function parseSignal(request, path) {
+  const bound = path === OPEN ? guard.max_bytes : MAX_BYTES;
   const type = request.headers.get("content-type") || "";
   if (!/^application\/json(?:\s*;\s*charset\s*=\s*(?:"utf-8"|utf-8))?$/i.test(type)
       || request.headers.has("content-encoding")) return empty(415);
   const length = request.headers.get("content-length");
   if (length !== null && !/^\d+$/.test(length)) return empty(400);
-  if (Number(length) > MAX_BYTES) return empty(413);
+  if (Number(length) > bound) return empty(413);
   if (!request.body) return empty(400);
 
   const reader = request.body.getReader();
-  const bytes = new Uint8Array(MAX_BYTES);
+  const bytes = new Uint8Array(bound);
   let size = 0;
   try {
     for (;;) {
       const { value, done } = await reader.read();
       if (done) break;
-      if (size + value.byteLength > MAX_BYTES) {
+      if (size + value.byteLength > bound) {
         await reader.cancel();
         return empty(413);
       }
@@ -48,8 +81,16 @@ async function parseSignal(request, path) {
     const data = JSON.parse(text);
     if (!data || Array.isArray(data) || Object.keys(data).length !== fields.length ||
         !fields.every(k => Object.hasOwn(data, k) &&
-          (k === "steps" || k === "confirmed" || typeof data[k] === "string")) ||
+          (k === "steps" || k === "solution" || k === "confirmed" || typeof data[k] === "string")) ||
         !/^[a-f0-9]{32}$/.test(data.nonce)) return empty(400);
+    if (path === OPEN) {
+      if (!/^0\.10\.(?:0|[1-9]\d?)$/.test(data.v) || data.policy !== guard.policy ||
+          data.consent !== guard.consent || data.confirmed !== true) return empty(400);
+      const summary = validatedSummary(data);
+      if (!summary) return empty(400);
+      // Store only these four generalized fields. No client-provided owner, label or decision.
+      return { v: data.v, nonce: data.nonce, summary: JSON.stringify(summary) };
+    }
     if (path === "/v1/signal") {
       if (!(/^0\.(?:7\.[1-9]\d?|8\.2)$/.test(data.v) || currentVersion.test(data.v)) ||
           !KINDS.includes(data.kind) || !Object.hasOwn(topics, data.topic)) return empty(400);
@@ -82,6 +123,10 @@ function aggregate(db, path, data, now, key) {
   const { v, kind, topic, role, issue, context, impact, proof, steps } = data;
   const day = dayUTC(now);
   const unseen = "WHERE NOT EXISTS (SELECT 1 FROM dedupe WHERE nonce_hash = ? AND expires_at > ?) ";
+  if (path === OPEN) {
+    return db.prepare("INSERT INTO open_lesson(day,v,summary) SELECT ?,?,? " + unseen +
+      "ON CONFLICT DO NOTHING").bind(day, v, data.summary, key, now);
+  }
   if (path === "/v2/diagnostic") {
     return db.prepare(
       "INSERT INTO diagnostic_daily (day,v,kind,role,topic,issue,context,impact,n) " +
@@ -147,6 +192,7 @@ export default {
       env.DB.prepare("DELETE FROM dedupe WHERE expires_at <= ?").bind(now),
       env.DB.prepare("DELETE FROM daily WHERE day < ?").bind(dayUTC(now - 89 * DAY)),
       env.DB.prepare("DELETE FROM diagnostic_daily WHERE day < ?").bind(dayUTC(now - 29 * DAY)),
+      env.DB.prepare("DELETE FROM open_lesson WHERE day < ?").bind(dayUTC(now - (guard.retention_days - 1) * DAY)),
       env.DB.prepare("DELETE FROM lesson_daily WHERE day < ?").bind(dayUTC(now - 29 * DAY)),
     ]);
   },

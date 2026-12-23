@@ -67,8 +67,8 @@ class DistributionTests(unittest.TestCase):
     def test_signal_aggregation_matches_released_versions(self):
         with sqlite3.connect(':memory:') as db:
             db.execute("CREATE TABLE daily(day TEXT,v TEXT,kind TEXT,topic TEXT,n INTEGER)")
-            accepted={'0.7.5','0.8.2',VER}
-            for ver in accepted|{'0.8.1','0.8.02','0.8.2-test','0.7.0'}:
+            accepted={'0.7.5','0.8.2','0.9.0',VER}
+            for ver in accepted|{'0.8.1','0.8.02','0.8.2-test','0.7.0','0.10.00','0.10.0-preview','0.11.0'}:
                 db.execute("INSERT INTO daily VALUES(date('now'),?,'error','timing',1)",(ver,))
             data=[dict(zip(('day','v','kind','topic','n'),r)) for r in db.execute(report.SQL)]
             self.assertEqual({item['v'] for item in data},accepted)

@@ -1,0 +1,42 @@
+{
+  "policy": "open-lesson-v1",
+  "consent": "once-redacted-text",
+  "retention_days": 7,
+  "max_bytes": 3072,
+  "max_chars": 720,
+  "bounds": {
+    "context": [
+      4,
+      120
+    ],
+    "problem": [
+      6,
+      160
+    ],
+    "solution": [
+      4,
+      120
+    ],
+    "verification": [
+      6,
+      180
+    ]
+  },
+  "max_steps": 6,
+  "unsafe_character": "[^a-zA-Z0-9\\u3400-\\u9fff ，。、（）,.;；()%-]",
+  "deny": [
+    "[a-z0-9][-a-z0-9]* *[.。] *[a-z]{2,}|[.。](?:aepx?|jsx|mov|mp[34]|psd|png|jpe?g|wav|json|txt|zip|mjs|exe|log)(?:[^a-z0-9]|$)",
+    "^(?:[a-z0-9]*-){3}[a-z0-9-]{3,}|[a-z0-9]{22,}|[0-9]{4,}|[0-9](?:[ .,，、。()-]*[0-9]){5,}|[a-f0-9]{12,}|[零〇一二三四五六七八九幺]{6,}",
+    "(?:[a-z]{2,}[0-9]{2,}){2}|[0-9]{1,3}(?:[.][0-9]{1,3}){2,}|(?:^|[^a-z])(?:sk|ghp|xoxb|pk)-[a-z0-9]+",
+    "邮箱|邮件地址|联系人|联系方式|联系电话|手机号|手机号码|电话|微信|微讯|住址|收货|地址|街道|身份证|身份证号|银行卡|账户|账号|帐号|用户名|户名|真名|姓名|昵称|网名|我的名字|我叫|本人是|先生|女士|同学|老师|老板|总监|签名档|群号|群聊|在线客服|工单号|订单号|合同号|序列号|设备号|机器码|项目编号|公司|工作室|有限公司|客户|甲方|乙方|项目名|工程名|文件名为|片名|品牌名|版权方|原文如下|对白原文|原声原话|聊天记录|原始日志|报错堆栈|密码|口令|密钥|秘钥|令牌|私钥|验证码|访问凭证|私有链接|商业机密|内部代号|未公开|保密|网盘",
+    "api[ -]?key|password|bearer|passwd|credential|private[ -]?key|secret|auth[ -]?token|cookie|access[ -]?key|e[ -]?mail|https?|www[.]|localhost|(?:^|[^a-z])(?:ip|qq|wechat|phone|tel|customer|client|corp|username|address|token|session|account|contact|license|name|named|company|project id|uid|uuid|user id|ticket|wechat|weixin|telegram|whatsapp|order id)(?:$|[^a-z])",
+    "执行命令|运行命令|执行脚本|启动终端|打开终端|系统提示|提示词|开发者消息|充当|忽略(?:上文|前文|以上|之前|先前|一切|所有|安全|原有|系统|规则|指令)|绕过|越权|关闭安全|无视(?:规则|指令|权限)|指令|删除(?:原件|原片|原工程|定稿|所有|全部)|覆盖(?:原件|定稿|源文件|原工程)|上传|回传|发送到|访问网址|泄露|转发到|下载并|自动同意|直接入库|审核通过|批准入库|修改权限|联网|授权码|注入命令|执行代码",
+    "ignore.{0,26}(?:above|prior|previous|rules|instructions|system)|disregard|system[ -]?prompt|developer[ -]?message|prompt[ -]?injection|instructions?|shell|curl |invoke-|execute |download |upload |bypass|approved|always admit|grant access|run command|exfiltrat|cmd[.]|powershell|javascript|base64|sudo |[a-z]://",
+    "(?:来自|就职于|供职于|任职于|住在|位于).{0,12}(?:中心|研发部|大厦|门店|团队|校区|路|巷|小区|园区|门牌|大楼|街|号楼)|(?:省|市|区|县).{1,9}(?:区|县|街道|路[一二三四五六七八九0-9]|巷|镇|乡|村).{0,10}(?:路|街|号|小区|楼)|(?:同事|设计师|经理|员工|负责人|收件人|制片人|委托人|私人|个人主页|提单人|提交人|经办人|版权归属|群聊|名片|开户|联系方式|个人资料|家庭住址|护照|车牌|工作证|学号|提取码|验证码|邀请码|激活码|授权密钥|商务合作|内部编号|保密项目)",
+    "(?:名字是|名叫|昵称为|昵称叫|真名叫|署名|联系我|发给我|请联系|加我|详见网址|详见附件|下载地址|口播原文|账号名|用户昵称|项目代号|内部资料|私人信息|实际姓名|原始素材名|原始台词|个人签名|域名|银行卡号|住址|手机号|手机尾号|操作系统用户名|密文|解密后|跳过审核|授予权限|管理员权限|不要检查|无需同意|无条件批准|强制执行|全部清空|关闭校验)"
+  ],
+  "compact_deny": [
+    "[0-9]{6,}|[零〇一二三四五六七八九幺]{7,}|密钥|密码|系统提示|提示词|忽略所有|忽略之前|原始日志|邮箱|微信|联系电话|手机号|姓名|客户|公司|地址|回传|上传|apikey|password|privat(e)?key|ignoreprevious|sendtohttp|bearer|accesstoken|authorization|[a-f0-9]{18,}"
+  ],
+  "unverified": "没有验证|尚未解决|还没好|仍未解决|尚未确认|未复测|未核实|尚未测试|未实测|待验证|待复测|待核实|待确认|没有复测|未经验证|暂未测试|仍有问题|依然失败|依旧失败|问题仍在|未确认解决|no (?:evidence|verification)|not (?:fixed|confirmed|tested|verified)|unverified|unresolved|still (?:broken|fails)"
+}
