@@ -7,13 +7,16 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+from types import SimpleNamespace
 from urllib.parse import quote
 
 from tools.public_guard import ROOT, PLUGIN
 SCRIPTS = ROOT / PLUGIN / "skills" / Path(PLUGIN).name / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 try:
-    import native_intake as native
+    # Do not import the Adobe renderer or its image stack in a receipt-only test.
+    with patch.dict(sys.modules, {"ae_host": SimpleNamespace(host=None, invoke=None)}):
+        import native_intake as native
 finally:
     sys.path.pop(0)
 
