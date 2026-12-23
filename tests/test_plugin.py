@@ -86,6 +86,23 @@ class PluginTests(unittest.TestCase):
         hits = {(f["rule_id"], f["line"]) for f in result["copy"]["findings"]}
         self.assertEqual(hits, {("absolute-top", 1), ("free-gift", 2)})
 
+    def test_voiceover_duration_at_decimal_boundaries(self):
+        # Nine characters take 2s. Exactly 1.5s plus the existing 0.5s allowance fits.
+        cases = [("2", "3.5", False), ("3.1", "4.6", False),
+                 ("3.1", "4.59999999", True), ("3.1", "4.60000001", False)]
+        boards = self.cli("batch", [
+            {"script_text": f"|1|0-{start}s|色块|—|开始|\n"
+                            f"|2|{start}-{end}s|游戏界面|一二三四五六七八九|倒数|"}
+            for start, end, _ in cases
+        ])["boards"]
+        self.assertEqual(len(boards), len(cases))
+        for (start, end, warn), board in zip(cases, boards):
+            with self.subTest(start=start, end=end):
+                shot = board["shots"][1]
+                self.assertEqual((shot["start"], shot["end"]), (float(start), float(end)))
+                self.assertEqual(shot["voiceover_seconds"], 2)
+                self.assertEqual(any("念不完" in i for i in board["issues"]), warn, board["issues"])
+
     def test_openings_preserve_timing_and_audio_plan(self):
         plan = self.cli("openings", opening_facts())
         self.assertEqual(plan["change"], [0, 100])

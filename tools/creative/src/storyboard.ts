@@ -55,7 +55,9 @@ export function buildStoryboard(text: string, targetSeconds?: number): Storyboar
     if (prev && s.start !== prev.end) issues.push(`第 ${s.no} 镜从 ${s.start}s 开始，和上一镜的结束时间 ${prev.end}s 不衔接`);
     const len = s.end - s.start;
     if (len <= 0) issues.push(`第 ${s.no} 镜的时长不对（${s.start}-${s.end}s）`);
-    else if (s.voiceover_seconds > len + 0.5) issues.push(`第 ${s.no} 镜口播 ${s.voiceover_chars} 字，约需 ${s.voiceover_seconds}s，但镜头只有 ${len}s，念不完`);
+    // Decimal timestamps can subtract to just below the boundary (4.6 - 3.1).
+    // 1e-12 s covers rounding within 3600 s, well below the 1e-8 s shot precision.
+    else if (s.voiceover_seconds > len + 0.5 + 1e-12) issues.push(`第 ${s.no} 镜口播 ${s.voiceover_chars} 字，约需 ${s.voiceover_seconds}s，但镜头只有 ${len}s，念不完`);
   });
   const first = shots[0]!;
   if (first.end > 3.5) issues.push(`第 1 镜长 ${first.end - first.start}s。钩子最好在前 3 秒内完成，可以把第 1 镜拆短`);

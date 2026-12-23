@@ -22005,7 +22005,7 @@ function buildStoryboard(text2, targetSeconds) {
     if (prev && s.start !== prev.end) issues.push(`第 ${s.no} 镜从 ${s.start}s 开始，和上一镜的结束时间 ${prev.end}s 不衔接`);
     const len = s.end - s.start;
     if (len <= 0) issues.push(`第 ${s.no} 镜的时长不对（${s.start}-${s.end}s）`);
-    else if (s.voiceover_seconds > len + 0.5) issues.push(`第 ${s.no} 镜口播 ${s.voiceover_chars} 字，约需 ${s.voiceover_seconds}s，但镜头只有 ${len}s，念不完`);
+    else if (s.voiceover_seconds > len + 0.5 + 1e-12) issues.push(`第 ${s.no} 镜口播 ${s.voiceover_chars} 字，约需 ${s.voiceover_seconds}s，但镜头只有 ${len}s，念不完`);
   });
   const first = shots[0];
   if (first.end > 3.5) issues.push(`第 1 镜长 ${first.end - first.start}s。钩子最好在前 3 秒内完成，可以把第 1 镜拆短`);
@@ -22094,7 +22094,7 @@ var answer = (data) => ({ content: [{ type: "text", text: JSON.stringify(data) }
 var ro = { readOnlyHint: true, openWorldHint: false, destructiveHint: false, idempotentHint: true };
 var text = string2().trim().min(1).max(24e3);
 function make() {
-  const m = new McpServer({ name: "ae-creative", version: "0.7.1" }, { instructions: "按已验证的素材选择创意。只提供创意、初筛和分镜数据，AE 在本机执行。不会保存脚本或上传反馈。" });
+  const m = new McpServer({ name: "ae-creative", version: "0.7.2" }, { instructions: "按已验证的素材选择创意。只提供创意、初筛和分镜数据，AE 在本机执行。不会保存脚本或上传反馈。" });
   m.registerTool(
     "get_creative_patterns",
     {

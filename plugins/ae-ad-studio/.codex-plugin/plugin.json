@@ -1,6 +1,6 @@
 {
   "name": "ae-ad-studio",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "description": "在本机把买量创意转为 AE 分镜、时间轴和可编辑开头，保留原生图层与声音，逐帧验证保护段。",
   "keywords": [
     "创意MCP",
