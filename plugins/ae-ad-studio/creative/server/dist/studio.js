@@ -22117,7 +22117,7 @@ var answer = (data) => ({ content: [{ type: "text", text: JSON.stringify(data) }
 var ro = { readOnlyHint: true, openWorldHint: false, destructiveHint: false, idempotentHint: true };
 var text = string2().trim().min(1).max(24e3);
 function make() {
-  const m = new McpServer({ name: "ae-creative", version: "0.7.4" }, { instructions: "按已验证的素材选择创意。只提供创意、初筛和分镜数据，AE 在本机执行。不会保存脚本或上传反馈。" });
+  const m = new McpServer({ name: "ae-creative", version: "0.7.5" }, { instructions: "按已验证的素材选择创意。只提供创意、初筛和分镜数据，AE 在本机执行。不会保存脚本或上传反馈。" });
   m.registerTool(
     "get_creative_patterns",
     {

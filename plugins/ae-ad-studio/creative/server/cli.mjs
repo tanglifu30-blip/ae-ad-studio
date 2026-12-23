@@ -22747,7 +22747,7 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 var service = fileURLToPath(new URL("./dist/studio.js", import.meta.url));
-var client = new Client({ name: "ae-ad-studio", version: "0.7.4" });
+var client = new Client({ name: "ae-ad-studio", version: "0.7.5" });
 var transport = new StdioClientTransport({ command: process.execPath, args: [service], stderr: "inherit" });
 var [command, input, out] = process.argv.slice(2);
 if (out && existsSync(out)) throw Error("拒绝覆盖已有记录 " + out);
@@ -22759,7 +22759,7 @@ async function call(name, args) {
 try {
   await client.connect(transport);
   const tools = (await client.listTools()).tools.map((x) => x.name);
-  const trace = { version: "0.7.4", transport: "stdio", tools, service: client.getServerVersion(), prompts: (await client.listPrompts()).prompts.map((x) => x.name) };
+  const trace = { version: "0.7.5", transport: "stdio", tools, service: client.getServerVersion(), prompts: (await client.listPrompts()).prompts.map((x) => x.name) };
   const data = input ? JSON.parse(readFileSync(resolve(input), "utf8").replace(/^\uFEFF/, "")) : {};
   let result = trace;
   if (command === "openings") {

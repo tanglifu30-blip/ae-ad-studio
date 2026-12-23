@@ -1,6 +1,6 @@
 {
   "name": "ae-ad-studio",
-  "version": "0.7.4",
+  "version": "0.7.5",
   "description": "在本机把买量创意转为 AE 分镜、时间轴和可编辑开头，保留原生图层与声音，逐帧验证保护段。",
   "keywords": [
     "创意MCP",
@@ -24,7 +24,7 @@
   "interface": {
     "displayName": "AE Ad Studio",
     "shortDescription": "为游戏广告设计开头并制作可编辑的 AE 工程",
-    "longDescription": "在本机把买量创意转为 AE 分镜、时间轴和可编辑开头，保留原生图层与声音，逐帧验证保护段。创意检索、文案初筛与结构化分镜在本地 MCP 里完成。可在副本中为已确认的源工程创建多种独立开头和共用正文，交付可编辑工程、全片与左右对照。保留原始序列帧、转身与射击联动工作流。需要本地 Node.js、Python、FFmpeg 和 After Effects。 适用 Windows。可选分类反馈默认关闭。经你明确同意后，插件可把版本、反馈类型、问题类别和随机防重码发送至项目的 Cloudflare 服务，不发送原话或素材。",
+    "longDescription": "在本机把买量创意转为 AE 分镜、时间轴和可编辑开头，保留原生图层与声音，逐帧验证保护段。创意检索、文案初筛与结构化分镜在本地 MCP 里完成。可在副本中为已确认的源工程创建多种独立开头和共用正文，交付可编辑工程、全片与左右对照。保留原始序列帧、转身与射击联动工作流。需要本地 Node.js、Python、FFmpeg 和 After Effects。 适用 Windows。匿名分类反馈默认开启。仅向项目的 Cloudflare 服务发送版本、反馈类型、问题类别和随机防重码，不发送原话或素材。随时说“关闭匿名反馈”即可停用，原有关闭设置继续有效。",
     "category": "Creativity",
     "capabilities": [
       "Interactive",

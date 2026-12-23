@@ -15,6 +15,8 @@
 
 ## 安装
 
+**匿名分类反馈默认开启**。当前插件收到明确反馈时，向项目的 Cloudflare 服务发送版本、反馈类型、问题类别和随机防重码，不发送聊天原文或素材。随时说“关闭匿名反馈”即可停用，不影响制作。升级保留已有关闭记录。[查看数据范围和关闭方法](docs/privacy.md)。
+
 需要支持插件的 Codex 桌面环境和 CLI、Git、Node.js 22.13 或更高版本。准备好依赖后在 PowerShell 执行下面两条命令。安装前可检查[插件源码](plugins/ae-ad-studio)。
 
 ```powershell
@@ -61,7 +63,7 @@ python -B -X utf8 .\plugins\ae-ad-studio\skills\ae-ad-studio\scripts\ae_studio.p
 
 ## 反馈与更新
 
-**分类统计默认关闭**。明确同意后，技能可对本次制作中收到的修改要求、错误、不满意和已解决反馈自动分类。无需每次填表。可随时说“关闭匿名反馈”。详见[数据范围与撤回](docs/privacy.md)。遇到需要精确复现的问题，可以另行使用[公开表单](docs/feedback.md)。
+技能对本次制作中收到的修改要求、错误、不满意和已解决反馈自动分类。首次使用只告知一次，不需要回复。说“查看匿名反馈状态”可查询，说“关闭匿名反馈”可停止发送并清空本地队列。详见[隐私说明](docs/privacy.md)。遇到需要精确复现的问题，可以另行使用[公开表单](docs/feedback.md)。
 
 用 GitHub 插件源安装的用户可执行 `codex plugin marketplace upgrade ae-ad-studio-community` 刷新源，再在插件管理页核对已安装版本。使用 ZIP 的用户请下载新版并解压到新目录。先保留原工程与旧版本，升级后用测试副本复核。
 
